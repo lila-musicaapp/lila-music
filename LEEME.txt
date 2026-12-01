@@ -1,6 +1,33 @@
-LILA MUSIC v2
-1. Sube los cuatro archivos a la raíz de tu repositorio GitHub Pages, reemplazando index.html, manifest.webmanifest, sw.js e icon.svg.
-2. La app usa la API pública de Audius para buscar y reproducir pistas disponibles en ese catálogo. No incluye todo el catálogo comercial de Spotify.
-3. La búsqueda, portadas y reproducción dependen de la disponibilidad del servicio y de cada pista.
-4. Lila Wrapped empieza a registrar desde que esta versión está en uso y guarda datos localmente en el navegador.
-5. Los videos se buscan en YouTube; se abren en YouTube y pueden mostrar anuncios.
+LILA MUSIC – ACTUALIZACIÓN DE LOGO Y ACCESO
+
+Esta actualización conserva la pantalla de registro/inicio de sesión con Supabase,
+la biblioteca y Lila Wrapped de la versión recibida.
+
+CAMBIOS:
+- Nuevo logo con la imagen morada y el texto Lila Music.
+- Iconos PWA de 192 y 512 píxeles.
+- Versión de caché actualizada para que el navegador descargue los archivos nuevos.
+- Se conserva el acceso con correo/contraseña y Google ya presente en el archivo.
+
+IMPORTANTE SOBRE EL BUSCADOR:
+Esta actualización todavía NO integra un buscador unificado con resultados y reproducción
+de YouTube, SoundCloud y Audius. Para hacerlo correctamente se necesitan integrar las
+APIs oficiales y sus permisos/credenciales donde corresponda. No se han inventado claves
+ni se han colocado secretos en el código público. El buscador actual de YouTube sigue
+siendo un enlace de búsqueda externo; SoundCloud y Audius aún no están conectados.
+
+PUBLICACIÓN:
+1. Descomprime este ZIP.
+2. Abre el repositorio GitHub: https://github.com/sandramoreno200315-cloud/lila-music
+3. Entra en Add file > Upload files.
+4. Sube los archivos de esta carpeta a la raíz del repositorio. Si GitHub pregunta si deseas
+   reemplazar index.html, manifest.webmanifest y sw.js, confirma. Añade también los nuevos
+   archivos PNG. No borres otros archivos del repositorio.
+5. Pulsa Commit changes.
+6. Espera unos minutos y abre:
+   https://sandramoreno200315-cloud.github.io/lila-music/
+7. En Chrome de la laptop pulsa Ctrl + F5 para forzar la actualización.
+
+NOTA:
+No compartas contraseñas ni claves secretas. El archivo usa la clave pública de Supabase
+(publishable key), que está diseñada para uso desde el navegador.
