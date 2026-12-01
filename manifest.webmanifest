@@ -1,0 +1,17 @@
+{
+  "name": "Lila Music",
+  "short_name": "Lila Music",
+  "description": "Tu espacio musical gratuito",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#100d18",
+  "theme_color": "#6f42a5",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
