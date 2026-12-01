@@ -1,0 +1,6 @@
+LILA MUSIC v2
+1. Sube los cuatro archivos a la raíz de tu repositorio GitHub Pages, reemplazando index.html, manifest.webmanifest, sw.js e icon.svg.
+2. La app usa la API pública de Audius para buscar y reproducir pistas disponibles en ese catálogo. No incluye todo el catálogo comercial de Spotify.
+3. La búsqueda, portadas y reproducción dependen de la disponibilidad del servicio y de cada pista.
+4. Lila Wrapped empieza a registrar desde que esta versión está en uso y guarda datos localmente en el navegador.
+5. Los videos se buscan en YouTube; se abren en YouTube y pueden mostrar anuncios.

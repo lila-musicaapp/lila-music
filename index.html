@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#160e22"><meta name="description" content="Lila Music: descubre y escucha música.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Lila Music</title>
+<style>
+:root{--bg:#100b18;--panel:#1c1428;--panel2:#281d38;--purple:#b58ae9;--pink:#edc9ff;--text:#fbf7ff;--muted:#b9a9c9;--line:#38294b}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#20132e,#100b18 45%);color:var(--text);font:15px system-ui,Segoe UI,sans-serif;min-height:100vh}
+header{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 max(16px,calc((100vw - 1180px)/2));border-bottom:1px solid #ffffff12;position:sticky;top:0;background:#140e20ed;backdrop-filter:blur(15px);z-index:5}
+.brand{font-weight:850;font-size:23px;display:flex;align-items:center;gap:10px}.logo{width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,#f1d9ff,#9b67d4);color:#241333;display:grid;place-items:center;font-size:24px}
+main{max-width:1180px;margin:auto;padding:22px 18px 125px}.layout{display:grid;grid-template-columns:205px minmax(0,1fr);gap:22px}
+aside{position:sticky;top:90px;height:max-content}.navbtn{width:100%;text-align:left;background:transparent;color:var(--muted);padding:13px;border-radius:12px;margin:3px 0}.navbtn.active,.navbtn:hover{background:#39264f;color:white}
+h1{font-size:clamp(25px,4vw,36px);margin:4px 0 8px}h2{font-size:21px;margin:24px 0 13px}p{line-height:1.5}.muted,.small{color:var(--muted)}.small{font-size:12px}
+.searchbar{display:flex;gap:8px;margin:20px 0}.searchbar input{flex:1;min-width:0}
+input{background:#100b18;border:1px solid #59436f;border-radius:13px;color:white;padding:13px;font:inherit;width:100%}
+button{border:0;border-radius:12px;padding:11px 14px;background:var(--panel2);color:white;font-weight:700;cursor:pointer}button.primary{background:linear-gradient(120deg,#d6b2fa,#9866d1);color:#241333}
+button:disabled{opacity:.5;cursor:not-allowed}
+.hero{background:linear-gradient(110deg,#553477,#2a1b3b);border:1px solid #8060a0;border-radius:22px;padding:23px;margin-bottom:20px}.hero p{margin:5px 0;color:#eadcf5}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px}
+.card{background:linear-gradient(145deg,#281d38,#1b1426);border:1px solid #392b4b;border-radius:17px;padding:11px;min-width:0}
+.cover{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#352544}
+.cardtitle{font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:9px}.cardsub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:3px 0 9px}
+.cardactions{display:flex;gap:7px}.cardactions button{flex:1;padding:8px 5px;font-size:12px}
+.result{display:flex;align-items:center;gap:12px;padding:10px;border-bottom:1px solid var(--line)}.result img{width:64px;height:64px;object-fit:cover;border-radius:10px;background:#38274a}.resultinfo{flex:1;min-width:0}.resultinfo strong,.resultinfo span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.resultinfo span{font-size:12px;color:var(--muted);margin-top:4px}
+.page{display:none}.page.active{display:block}.tag{display:inline-block;background:#3a2850;color:#e8d7fa;padding:5px 9px;border-radius:99px;font-size:11px;margin:4px 4px 0 0}
+#videoFrame{width:100%;aspect-ratio:16/9;border:0;border-radius:16px;margin-top:12px;background:#08060c}
+.player{position:fixed;bottom:0;left:0;right:0;background:#191124f5;border-top:1px solid #59436f;backdrop-filter:blur(18px);z-index:10;padding:10px max(12px,calc((100vw - 1180px)/2));display:grid;grid-template-columns:minmax(120px,1fr) minmax(150px,2fr) minmax(90px,1fr);gap:15px;align-items:center}
+.now{display:flex;gap:10px;align-items:center;min-width:0}.now img{width:45px;height:45px;border-radius:8px;object-fit:cover;background:#38274a}.now strong,.now span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.now span{font-size:11px;color:var(--muted)}
+.controls{text-align:center}.controls button{padding:6px 11px}.controls input{padding:0;height:4px;accent-color:#c69bf0;margin-top:8px}
+.playerextra{text-align:right;color:var(--muted);font-size:12px}
+.empty{padding:25px;text-align:center;color:var(--muted);border:1px dashed #59436f;border-radius:15px}
+.wrapped{background:linear-gradient(135deg,#42255f,#20142e);border:1px solid #75549a;border-radius:20px;padding:20px}
+.statgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.stat{background:#170f25aa;padding:15px;border-radius:15px}.stat b{font-size:25px;display:block;margin-top:5px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:24px}
+@media(max-width:720px){.layout{display:block}aside{position:static;display:flex;overflow:auto;gap:5px;margin-bottom:16px}.navbtn{white-space:nowrap;width:auto;margin:0;padding:10px}.player{grid-template-columns:1fr auto;gap:8px}.controls{grid-column:1/3;grid-row:2}.playerextra{display:none}main{padding:15px 12px 145px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head>
+<body>
+<header><div class="brand"><div class="logo">♫</div>Lila Music</div><span class="small">Tu música, tu mundo 💜</span></header>
+<main><div class="layout">
+<aside>
+<button class="navbtn active" data-page="home">⌂ Inicio</button>
+<button class="navbtn" data-page="search">⌕ Buscar</button>
+<button class="navbtn" data-page="library">♡ Mi biblioteca</button>
+<button class="navbtn" data-page="wrapped">✧ Lila Wrapped</button>
+<button class="navbtn" data-page="videos">▣ Videos</button>
+</aside>
+<div>
+<section id="home" class="page active">
+<div class="hero"><h1>Tu espacio musical 💜</h1><p>Descubre canciones, artistas y nuevos sonidos.</p><div class="searchbar"><input id="homeQuery" placeholder="¿Qué quieres escuchar hoy?"><button class="primary" id="homeSearch">Buscar</button></div></div>
+<h2>🔥 Tendencias en Lila</h2><div id="trending" class="cards"><div class="empty">Cargando música...</div></div>
+<h2>🌷 Descubre música</h2><div class="small">Explora canciones disponibles en el catálogo de Audius.</div>
+</section>
+<section id="search" class="page">
+<h1>Buscar música</h1><p class="muted">Busca por canción, artista o palabra clave.</p>
+<div class="searchbar"><input id="query" placeholder="Ej. salsa, cumbia, nombre del artista..."><button class="primary" id="doSearch">Buscar</button></div>
+<div id="searchStatus" class="small">Escribe algo para comenzar.</div><div id="results"></div>
+</section>
+<section id="library" class="page"><h1>Mi biblioteca 💜</h1><p class="muted">Tus canciones guardadas en este dispositivo.</p><div id="favorites"></div></section>
+<section id="wrapped" class="page">
+<div class="wrapped"><div class="small">TU AÑO EN MÚSICA</div><h1>LILA WRAPPED 2026 ✨</h1><p>Tu resumen se construye con las canciones que reproduces aquí desde que activaste esta versión.</p>
+<div class="statgrid"><div class="stat">⏱ Minutos escuchados<b id="wMinutes">0</b></div><div class="stat">🎵 Reproducciones<b id="wPlays">0</b></div><div class="stat">🎤 Artista top<b id="wArtist">—</b></div><div class="stat">💿 Canción top<b id="wSong">—</b></div></div>
+<h2>🏆 Tus 5 canciones más escuchadas</h2><div id="wTop" class="small">Aún no hay reproducciones.</div><button class="primary" id="shareWrapped" style="margin-top:18px">Compartir mi Wrapped</button>
+</div><p class="small">Las estadísticas son locales a este navegador y dispositivo. Se contabiliza el tiempo real de reproducción de canciones dentro de Lila Music; no se recupera historial anterior ni se cuentan videos de YouTube.</p>
+</section>
+<section id="videos" class="page"><h1>Videos musicales</h1><p class="muted">Busca videoclips en YouTube. La reproducción utiliza el reproductor oficial y puede mostrar anuncios.</p><div class="searchbar"><input id="videoQuery" placeholder="Busca artista o videoclip"><button class="primary" id="videoSearch">Buscar en YouTube</button></div><div id="videoFrameWrap"></div></section>
+</div></div><footer>Lila Music · Catálogo abierto de Audius · Disponibilidad según cada pista y sus permisos.</footer></main>
+<div class="player"><div class="now"><img id="pCover" alt="" src=""><div style="min-width:0"><strong id="pTitle">Elige una canción</strong><span id="pArtist">Lila Music</span></div></div><div class="controls"><button id="prev" title="Anterior">⏮</button><button id="toggle" class="primary" title="Reproducir">▶</button><button id="next" title="Siguiente">⏭</button><br><input id="seek" type="range" min="0" max="100" value="0"></div><div class="playerextra"><span id="clock">0:00 / 0:00</span><br><span id="playState">Listo para escuchar</span></div></div>
+<audio id="audio" preload="none"></audio>
+<script>
+const API='https://api.audius.co/v1',APP='LilaMusicWeb';
+const $=id=>document.getElementById(id);let tracks=[],current=-1,favs=JSON.parse(localStorage.getItem('lilaV2Favs')||'[]');
+let stats=JSON.parse(localStorage.getItem('lilaWrapped2026')||'{"seconds":0,"plays":0,"tracks":{},"artists":{}}');
+const audio=$('audio');let lastTime=0;
+function nav(page){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===page));document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x.dataset.page===page));if(page==='library')renderFavs();if(page==='wrapped')renderWrapped();window.scrollTo({top:0,behavior:'smooth'});}
+document.querySelectorAll('.navbtn').forEach(b=>b.onclick=()=>nav(b.dataset.page));
+async function api(path){let r=await fetch(API+path+(path.includes('?')?'&':'?')+'app_name='+APP);if(!r.ok)throw Error('HTTP '+r.status);let j=await r.json();return j.data||[]}
+function art(t){return t.artwork?.['480x480']||t.artwork?.['150x150']||t.user?.profile_picture?.['480x480']||'https://placehold.co/300x300/352544/ffffff?text=Lila+Music'}
+function artist(t){return t.user?.name||t.user?.handle||'Artista independiente'}
+function duration(s){s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function card(t,i){return `<div class="card"><img class="cover" src="${esc(art(t))}" alt="Portada" loading="lazy"><div class="cardtitle" title="${esc(t.title)}">${esc(t.title)}</div><div class="cardsub">${esc(artist(t))} · ${duration(t.duration)}</div><div class="cardactions"><button class="primary" onclick="playIndex(${i})">▶ Escuchar</button><button onclick="favorite(${i})">♡</button></div></div>`}
+function row(t,i){return `<div class="result"><img src="${esc(art(t))}" alt="Portada"><div class="resultinfo"><strong>${esc(t.title)}</strong><span>${esc(artist(t))} · ${duration(t.duration)} · ${esc(t.genre||'Música')}</span></div><button class="primary" onclick="playIndex(${i})">▶</button><button onclick="favorite(${i})">♡</button></div>`}
+async function loadTrending(){try{tracks=await api('/tracks/trending?time=week&limit=18');$('trending').innerHTML=tracks.length?tracks.map(card).join(''):'<div class="empty">No hay tendencias disponibles ahora.</div>'}catch(e){$('trending').innerHTML='<div class="empty">No se pudo conectar con el catálogo. Revisa tu conexión e inténtalo de nuevo.</div>'}}
+async function search(q){if(!q.trim())return;nav('search');$('query').value=q;$('searchStatus').textContent='Buscando canciones...';$('results').innerHTML='';try{let data=await api('/tracks/search?query='+encodeURIComponent(q)+'&limit=30');tracks=data;$('searchStatus').textContent=data.length?`Se encontraron ${data.length} resultados en Audius.`:'No encontramos canciones con ese término en Audius. Prueba otro nombre.';$('results').innerHTML=data.map(row).join('')}catch(e){$('searchStatus').textContent='No se pudo realizar la búsqueda. Comprueba tu conexión y vuelve a intentarlo.'}}
+$('doSearch').onclick=()=>search($('query').value);$('query').addEventListener('keydown',e=>{if(e.key==='Enter')search(e.target.value)});$('homeSearch').onclick=()=>search($('homeQuery').value);$('homeQuery').addEventListener('keydown',e=>{if(e.key==='Enter')search(e.target.value)});
+window.playIndex=async i=>{let t=tracks[i];if(!t)return;current=i;audio.src=API+'/tracks/'+encodeURIComponent(t.id)+'/stream?app_name='+APP;try{await audio.play();$('pTitle').textContent=t.title;$('pArtist').textContent=artist(t);$('pCover').src=art(t);$('playState').textContent='Reproduciendo';stats.plays++;stats.tracks[t.title]=(stats.tracks[t.title]||0)+1;stats.artists[artist(t)]=(stats.artists[artist(t)]||0)+1;saveStats()}catch(e){$('playState').textContent='No se pudo reproducir esta pista';alert('Esta pista no está disponible para reproducción ahora. Prueba otra canción.')}};
+window.favorite=i=>{let t=tracks[i];if(!t)return;if(!favs.some(x=>x.id===t.id)){favs.push(t);localStorage.setItem('lilaV2Favs',JSON.stringify(favs));alert('Añadida a Mi biblioteca 💜')}else alert('Ya está en tu biblioteca.')};
+function renderFavs(){$('favorites').innerHTML=favs.length?favs.map((t,i)=>`<div class="result"><img src="${esc(art(t))}"><div class="resultinfo"><strong>${esc(t.title)}</strong><span>${esc(artist(t))} · ${duration(t.duration)}</span></div><button onclick="playFav(${i})" class="primary">▶</button><button onclick="removeFav(${i})">✕</button></div>`).join(''):'<div class="empty">Todavía no guardaste canciones. Busca música y toca ♡ para añadirla.</div>'}
+window.playFav=i=>{tracks=favs;playIndex(i)};window.removeFav=i=>{favs.splice(i,1);localStorage.setItem('lilaV2Favs',JSON.stringify(favs));renderFavs()};
+$('toggle').onclick=()=>{if(audio.paused){audio.play().catch(()=>{});$('toggle').textContent='Ⅱ'}else{audio.pause();$('toggle').textContent='▶'}};
+audio.addEventListener('play',()=>$('toggle').textContent='Ⅱ');audio.addEventListener('pause',()=>$('toggle').textContent='▶');
+audio.addEventListener('timeupdate',()=>{if(audio.duration){$('seek').value=audio.currentTime/audio.duration*100;$('clock').textContent=duration(audio.currentTime)+' / '+duration(audio.duration)}let now=Date.now();if(!audio.paused&&lastTime){let d=Math.min(5,(now-lastTime)/1000);stats.seconds+=Math.max(0,d);localStorage.setItem('lilaWrapped2026',JSON.stringify(stats))}lastTime=now});
+audio.addEventListener('pause',()=>lastTime=0);$('seek').oninput=()=>{if(audio.duration)audio.currentTime=audio.duration*Number($('seek').value)/100};
+$('prev').onclick=()=>{if(current>0)playIndex(current-1)};$('next').onclick=()=>{if(current<tracks.length-1)playIndex(current+1)};
+function saveStats(){localStorage.setItem('lilaWrapped2026',JSON.stringify(stats));renderWrapped()}
+function renderWrapped(){let top=Object.entries(stats.tracks).sort((a,b)=>b[1]-a[1]);let artistTop=Object.entries(stats.artists).sort((a,b)=>b[1]-a[1])[0];$('wMinutes').textContent=Math.floor(stats.seconds/60);$('wPlays').textContent=stats.plays;$('wArtist').textContent=artistTop?.[0]||'—';$('wSong').textContent=top[0]?.[0]||'—';$('wTop').innerHTML=top.length?top.slice(0,5).map((x,i)=>`<div class="result"><strong>${i+1}. ${esc(x[0])}</strong><span style="margin-left:auto">${x[1]} plays</span></div>`).join(''):'Aún no hay reproducciones. ¡Empieza a escuchar!';
+}
+$('shareWrapped').onclick=()=>{let msg=`💜 Mi Lila Wrapped 2026\n⏱ ${Math.floor(stats.seconds/60)} minutos\n🎵 ${stats.plays} reproducciones\n🎤 Artista top: ${Object.entries(stats.artists).sort((a,b)=>b[1]-a[1])[0]?.[0]||'Por descubrir'}\n#LilaWrapped`;if(navigator.share)navigator.share({title:'Lila Wrapped 2026',text:msg}).catch(()=>{});else navigator.clipboard?.writeText(msg).then(()=>alert('Resumen copiado.'))};
+$('videoSearch').onclick=()=>{let q=$('videoQuery').value.trim();if(q)window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(q),'_blank','noopener')};
+loadTrending();renderWrapped();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
