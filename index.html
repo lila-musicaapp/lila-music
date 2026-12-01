@@ -51,7 +51,15 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 .auth-footnote{text-align:center;color:#9e90ad;font-size:11px;line-height:1.5;margin:16px 0 0}
 @media(max-width:560px){.auth-card{padding:22px 18px}.header-actions .pill{display:none}}
 
-.auth-mark{display:block;width:min(220px,70%);aspect-ratio:1;object-fit:cover;border-radius:24px;margin:0 auto 14px;box-shadow:0 8px 30px #0005;border:2px solid #dcb5ff}\n</style>
+.auth-mark{display:block;width:min(220px,70%);aspect-ratio:1;object-fit:cover;border-radius:24px;margin:0 auto 14px;box-shadow:0 8px 30px #0005;border:2px solid #dcb5ff}\n
+.audius-result{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.audius-result:last-child{border-bottom:0}
+.audius-cover{width:58px;height:58px;object-fit:cover;border-radius:10px;background:#302341;flex:none}
+.audius-meta{min-width:0;flex:1}
+.audius-meta strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.audius-meta span{display:block;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.audius-result button{padding:9px 12px;flex:none}
+\n</style>
 </head>
 <body>
 <section id="authGate" class="auth-gate">
@@ -86,7 +94,14 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 </nav>
 <section id="music" class="tabpage">
 <div class="panel">
-<h2>Reproducir música</h2>
+<h2>🔎 Buscar música en Lila Music</h2>
+<p class="small">Busca canciones disponibles en Audius y escúchalas aquí mismo. El catálogo depende de lo que los artistas hayan publicado en Audius.</p>
+<div class="row"><input id="audiusQuery" type="search" placeholder="Escribe una canción o artista..." aria-label="Buscar canciones en Audius"><button class="primary" id="audiusSearch">Buscar</button></div>
+<p id="audiusStatus" class="small" role="status">Escribe una canción o artista para comenzar.</p>
+<div id="audiusResults"></div>
+</div>
+<div class="panel">
+<h2>Reproducir música desde un enlace</h2>
 <p class="small">Pega un enlace directo a un archivo de audio MP3, OGG o WAV de una fuente que permita reproducirlo. Los enlaces a páginas web normales no funcionan como archivos de audio.</p>
 <div class="row"><input id="audioUrl" type="url" placeholder="https://.../cancion.mp3" aria-label="Enlace directo de audio"><button class="primary" id="playAudio">Reproducir</button></div><div class="row" style="margin-top:9px"><input id="trackName" placeholder="Nombre de la canción (opcional)"><input id="artistName" placeholder="Artista (opcional)"><input id="genreName" placeholder="Género (opcional)"></div>
 <audio id="player" controls preload="none"></audio>
@@ -223,6 +238,66 @@ supabaseClient.auth.getSession().then(({data,error})=>{
 
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tabpage').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));}));
 const audio=$('player'); let repeat=false,speedIndex=0,timer=null; const speeds=[1,1.25,1.5,0.75];
+// Audius: búsqueda pública de pistas y reproducción en el reproductor de Lila Music.
+const AUDIUS_API = "https://api.audius.co/v1";
+const AUDIUS_APP_NAME = "LilaMusic";
+function audiusArtwork(track){
+  const art=track && track.artwork;
+  if(!art) return "";
+  return art["480x480"] || art["150x150"] || art["1000x1000"] || "";
+}
+function formatDuration(seconds){
+  if(!Number.isFinite(Number(seconds))) return "";
+  const n=Math.max(0,Math.floor(Number(seconds)));
+  return Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
+}
+function renderAudiusResults(tracks){
+  const root=$("audiusResults"); root.innerHTML="";
+  if(!tracks.length){root.innerHTML='<p class="small">No encontramos canciones con esa búsqueda en Audius. Prueba con otro nombre.</p>';return;}
+  tracks.forEach(track=>{
+    const row=document.createElement("div"); row.className="audius-result";
+    const cover=document.createElement("img"); cover.className="audius-cover"; cover.alt=""; cover.loading="lazy"; cover.src=audiusArtwork(track)||"icon-192.png";
+    const meta=document.createElement("div"); meta.className="audius-meta";
+    const title=document.createElement("strong"); title.textContent=track.title||"Canción sin título";
+    const artist=document.createElement("span"); artist.textContent=(track.user&&track.user.name?track.user.name:"Artista independiente")+(track.duration?" · "+formatDuration(track.duration):"");
+    meta.append(title,artist);
+    const play=document.createElement("button"); play.className="primary"; play.type="button"; play.textContent="▶ Escuchar";
+    play.addEventListener("click",()=>{
+      const titleText=track.title||"Canción de Audius";
+      const artistText=track.user&&track.user.name?track.user.name:"Artista de Audius";
+      const stream=AUDIUS_API+"/tracks/"+encodeURIComponent(track.id)+"/stream?app_name="+encodeURIComponent(AUDIUS_APP_NAME);
+      $("trackName").value=titleText; $("artistName").value=artistText; $("genreName").value=track.genre||"";
+      $("audioUrl").value=stream;
+      activeTrack={title:titleText,artist:artistText,genre:track.genre||"Género no indicado"};
+      trackCounted=false; audio.src=stream;
+      audio.play().then(()=>{
+        $("nowTitle").textContent=titleText; $("nowSub").textContent="Audius · "+artistText; $("audioStatus").textContent="Reproduciendo desde Audius.";
+      }).catch(()=>{
+        $("audioStatus").textContent="Esta canción no se pudo reproducir. Puede tener restricciones o no estar disponible temporalmente.";
+      });
+    });
+    row.append(cover,meta,play); root.append(row);
+  });
+}
+async function searchAudius(){
+  const query=$("audiusQuery").value.trim();
+  if(!query){$("audiusStatus").textContent="Escribe el nombre de una canción o artista.";return;}
+  $("audiusSearch").disabled=true; $("audiusStatus").textContent="Buscando canciones…"; $("audiusResults").innerHTML="";
+  try{
+    const url=AUDIUS_API+"/tracks/search?query="+encodeURIComponent(query)+"&limit=20&app_name="+encodeURIComponent(AUDIUS_APP_NAME);
+    const response=await fetch(url,{headers:{"Accept":"application/json"}});
+    if(!response.ok) throw new Error("Audius respondió con error "+response.status);
+    const payload=await response.json(); const tracks=payload&&payload.data?payload.data:[];
+    renderAudiusResults(tracks);
+    $("audiusStatus").textContent=tracks.length?"Resultados encontrados en Audius: "+tracks.length:"No hubo resultados.";
+  }catch(error){
+    $("audiusStatus").textContent="No pudimos conectar con Audius. Comprueba tu conexión e inténtalo otra vez.";
+    console.error("Audius search:",error);
+  }finally{$("audiusSearch").disabled=false;}
+}
+$("audiusSearch").addEventListener("click",searchAudius);
+$("audiusQuery").addEventListener("keydown",event=>{if(event.key==="Enter")searchAudius();});
+
 function validUrl(v){try{let u=new URL(v);return ['http:','https:'].includes(u.protocol)}catch{return false}}
 let wrapped=JSON.parse(localStorage.getItem('lilaWrapped2026')||'{"seconds":0,"plays":0,"tracks":{},"artists":{},"genres":{}}');
 let activeTrack=null,lastTick=0,trackCounted=false;
