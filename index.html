@@ -320,7 +320,10 @@ $('playAudio').onclick=()=>{
 audio.addEventListener('play',()=>{
   lastTick=Date.now();
   if(activeTrack&&!trackCounted){
-    wrapped.plays++;
+  wrapped.plays=wrapped.plays||0;
+wrapped.tracks=wrapped.tracks||{};
+wrapped.artists=wrapped.artists||{};
+wrapped.genres=wrapped.genres||{};    wrapped.plays++;
     wrapped.tracks[activeTrack.title]=(wrapped.tracks[activeTrack.title]||0)+1;
     if(activeTrack.artist!=='Artista no indicado')
       wrapped.artists[activeTrack.artist]=(wrapped.artists[activeTrack.artist]||0)+1;
