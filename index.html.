@@ -245,5 +245,222 @@ if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator
   audio.addEventListener('timeupdate',syncLyrics);
   audio.addEventListener('loadedmetadata',syncLyrics);
 })();
-</script>
+ 
+/* LILA MUSIC - REPRODUCTOR COMPLETO CON LETRAS */
+(function(){
+  const audio = document.getElementById('player');
+  if (!audio) return;
+
+  const style = document.createElement('style');
+  style.textContent = `
+    #lilaOpenPlayer {
+      position:fixed;right:14px;bottom:82px;z-index:9998;
+      background:#a879e8;color:#21132f;border:0;
+      border-radius:18px;padding:13px 16px;font-weight:bold;
+      box-shadow:0 5px 20px #0008;
+    }
+    #lilaFull {
+      display:none;position:fixed;inset:0;z-index:99999;
+      background:linear-gradient(160deg,#38204f,#100d18 70%);
+      color:white;padding:22px 18px;overflow-y:auto;text-align:center;
+    }
+    #lilaFull.open {display:flex;flex-direction:column;align-items:center}
+    #lilaFull button {
+      background:#38264e;color:white;border:1px solid #76539a;
+      border-radius:14px;padding:12px 16px;font-size:16px;
+    }
+    #lilaClose {align-self:flex-start}
+    #lilaCover {
+      width:min(68vw,260px);aspect-ratio:1;object-fit:cover;
+      border-radius:22px;margin:28px auto 18px;
+      box-shadow:0 12px 35px #0008;
+    }
+    #lilaFull h2 {font-size:23px;margin:8px 0}
+    #lilaFull .artist {color:#cbb4e5;margin:0 0 18px}
+    #lilaProgress {width:100%;max-width:450px;accent-color:#c99aff}
+    #lilaTimes {width:100%;max-width:450px;display:flex;justify-content:space-between;font-size:12px;color:#cbb4e5}
+    #lilaControls {display:flex;gap:12px;justify-content:center;margin:18px}
+    #lilaLyrics {
+      width:100%;max-width:500px;height:30vh;overflow-y:auto;
+      margin:14px auto;text-align:center;font-size:18px;
+      line-height:2;color:#bca9cc;
+    }
+    #lilaLyrics p {margin:10px 0}
+    #lilaLyrics .current {color:#f0d5ff;font-weight:bold;font-size:22px}
+  `;
+  document.head.appendChild(style);
+
+  const screen = document.createElement('section');
+  screen.id = 'lilaFull';
+  screen.innerHTML = `
+    <button id="lilaClose">← Volver</button>
+    <img id="lilaCover" src="lila-music-logo.png" alt="Portada">
+    <h2 id="lilaTitle">Lila Music</h2>
+    <p class="artist" id="lilaArtist">Tu música, tu espacio 💜</p>
+    <input id="lilaProgress" type="range" min="0" max="1000" value="0">
+    <div id="lilaTimes"><span id="lilaCurrent">0:00</span><span id="lilaDuration">0:00</span></div>
+    <div id="lilaControls">
+      <button id="lilaBack">↶ 10 s</button>
+      <button id="lilaPlay">▶ Reproducir</button>
+      <button id="lilaForward">10 s ↷</button>
+    </div>
+    <h3>🎤 Letras</h3>
+    <div id="lilaLyrics">Abre una canción para buscar su letra 💜</div>
+  `;
+  document.body.appendChild(screen);
+
+  const open = document.createElement('button');
+  open.id = 'lilaOpenPlayer';
+  open.textContent = '🎵 Reproductor';
+  document.body.appendChild(open);
+
+  const lyrics = document.getElementById('lilaLyrics');
+  const progress = document.getElementById('lilaProgress');
+  let lyricLines = [];
+  let loadedSong = '';
+
+  function songInfo(){
+    return {
+      title: document.getElementById('trackName').value.trim(),
+      artist: document.getElementById('artistName').value.trim()
+    };
+  }
+
+  function timeText(seconds){
+    if (!Number.isFinite(seconds)) return '0:00';
+    return Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).padStart(2,'0');
+  }
+
+  async function loadLyrics(){
+    const info = songInfo();
+    const key = info.title+'|'+info.artist;
+    document.getElementById('lilaTitle').textContent = info.title || 'Canción';
+    document.getElementById('lilaArtist').textContent = info.artist || 'Artista';
+    lyrics.textContent = 'Buscando letra… 💜';
+    lyricLines = [];
+    loadedSong = key;
+
+    if (!info.title){
+      lyrics.textContent = 'Escribe el nombre de la canción y el artista para buscar su letra.';
+      return;
+    }
+
+    try {
+      const params = new URLSearchParams({
+        track_name: info.title,
+        artist_name: info.artist
+      });
+      const response = await fetch('https://lrclib.net/api/search?'+params);
+      if (!response.ok) throw new Error('Consulta no disponible');
+      const results = await response.json();
+      if (loadedSong !== key) return;
+
+      const match = results.find(x=>x.syncedLyrics) ||
+                    results.find(x=>x.plainLyrics);
+
+      if (!match){
+        lyrics.textContent = '💜 Lo sentimos, todavía no tenemos la letra de esta canción.';
+        return;
+      }
+
+      if (match.syncedLyrics){
+        lyricLines = match.syncedLyrics.split('\n').flatMap(line=>{
+          const matches = [...line.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];
+          const text = line.replace(/\[(\d+):(\d+(?:\.\d+)?)\]/g,'').trim();
+          return text ? matches.map(m=>({
+            time:Number(m[1])*60+Number(m[2]),
+            text
+          })) : [];
+        }).sort((a,b)=>a.time-b.time);
+
+        if (!lyricLines.length){
+          lyrics.textContent = match.plainLyrics ||
+            '💜 Lo sentimos, todavía no tenemos la letra de esta canción.';
+          return;
+        }
+
+        lyrics.innerHTML = lyricLines.map((line,i)=>
+          '<p data-i="'+i+'">'+line.text.replace(/[&<>]/g,c=>(
+            {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]
+          ))+'</p>'
+        ).join('');
+      } else {
+        lyrics.textContent = match.plainLyrics ||
+          '💜 Lo sentimos, todavía no tenemos la letra de esta canción.';
+      }
+    } catch(error) {
+      lyrics.textContent = '💜 No pudimos consultar la letra. Inténtalo más tarde.';
+    }
+  }
+
+  function syncLyrics(){
+    if (!lyricLines.length) return;
+    let active = -1;
+    lyricLines.forEach((line,i)=>{
+      if (audio.currentTime >= line.time) active = i;
+    });
+    lyrics.querySelectorAll('p').forEach((p,i)=>{
+      p.classList.toggle('current',i===active);
+    });
+    const current = lyrics.querySelector('.current');
+    if (current) current.scrollIntoView({block:'center',behavior:'smooth'});
+  }
+
+  open.onclick = ()=>{
+    screen.classList.add('open');
+    const info = songInfo();
+    const key = info.title+'|'+info.artist;
+    if (key !== loadedSong) loadLyrics();
+    updatePlayer();
+  };
+
+  document.getElementById('lilaClose').onclick = ()=>{
+    screen.classList.remove('open');
+  };
+
+  document.getElementById('lilaPlay').onclick = ()=>{
+    if (audio.paused) audio.play();
+    else audio.pause();
+  };
+
+  document.getElementById('lilaBack').onclick = ()=>{
+    audio.currentTime = Math.max(0,audio.currentTime-10);
+  };
+
+  document.getElementById('lilaForward').onclick = ()=>{
+    if (Number.isFinite(audio.duration))
+      audio.currentTime = Math.min(audio.duration,audio.currentTime+10);
+  };
+
+  progress.oninput = ()=>{
+    if (Number.isFinite(audio.duration))
+      audio.currentTime = (Number(progress.value)/1000)*audio.duration;
+  };
+
+  function updatePlayer(){
+    const duration = audio.duration || 0;
+    document.getElementById('lilaCurrent').textContent = timeText(audio.currentTime);
+    document.getElementById('lilaDuration').textContent = timeText(duration);
+    progress.value = duration ? (audio.currentTime/duration)*1000 : 0;
+    document.getElementById('lilaPlay').textContent =
+      audio.paused ? '▶ Reproducir' : '⏸ Pausar';
+  }
+
+  audio.addEventListener('timeupdate',()=>{
+    updatePlayer();
+    syncLyrics();
+  });
+  audio.addEventListener('loadedmetadata',updatePlayer);
+  audio.addEventListener('play',updatePlayer);
+  audio.addEventListener('pause',updatePlayer);
+  audio.addEventListener('ended',updatePlayer);
+
+  document.getElementById('trackName').addEventListener('change',()=>{
+    loadedSong = '';
+  });
+  document.getElementById('artistName').addEventListener('change',()=>{
+    loadedSong = '';
+  });
+})();
+</script> 
 </body></html>
