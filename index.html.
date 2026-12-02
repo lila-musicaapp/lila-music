@@ -516,5 +516,93 @@ if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator
     loadedSong = '';
   });
 })();
-</script> 
+ // ===== REPRODUCTOR PERSONALIZADO =====
+const audio = document.getElementById('player');
+let repeat = false, speedIndex = 0;
+const speeds = [1, 1.25, 1.5, 0.75];
+
+// Elementos del reproductor personalizado
+const playPauseBtn = document.getElementById('playPauseBtn');
+const progressBarContainer = document.getElementById('progressBarContainer');
+const progressBarFill = document.getElementById('progressBarFill');
+const currentTimeEl = document.getElementById('currentTime');
+const durationTimeEl = document.getElementById('durationTime');
+const playerTitleDisplay = document.getElementById('playerTitleDisplay');
+const playerArtistDisplay = document.getElementById('playerArtistDisplay');
+const playerCover = document.getElementById('playerCover');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const repeatBtn = document.getElementById('repeatBtn');
+const speedBtn = document.getElementById('speedBtn');
+const timerBtn = document.getElementById('timerBtn');
+const audioStatus = document.getElementById('audioStatus');
+
+function formatTime(seconds) {
+  if (!Number.isFinite(seconds)) return '0:00';
+  return Math.floor(seconds/60) + ':' + String(Math.floor(seconds%60)).padStart(2,'0');
+}
+
+function updatePlayPauseButton() {
+  playPauseBtn.textContent = audio.paused ? '▶' : '⏸';
+}
+
+function updateProgress() {
+  const percent = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
+  progressBarFill.style.width = percent + '%';
+  currentTimeEl.textContent = formatTime(audio.currentTime);
+  durationTimeEl.textContent = formatTime(audio.duration);
+}
+
+// Reproducir / Pausa
+playPauseBtn.addEventListener('click', () => {
+  if (audio.paused) audio.play();
+  else audio.pause();
+});
+
+// Barra de progreso - hacer clic para avanzar
+progressBarContainer.addEventListener('click', (e) => {
+  if (!audio.duration) return;
+  const rect = progressBarContainer.getBoundingClientRect();
+  const percent = (e.clientX - rect.left) / rect.width;
+  audio.currentTime = percent * audio.duration;
+});
+
+// Retroceder / Adelantar
+prevBtn.addEventListener('click', () => { audio.currentTime = 0; });
+nextBtn.addEventListener('click', () => {
+  if (Number.isFinite(audio.duration)) audio.currentTime = Math.min(audio.duration, audio.currentTime + 10);
+});
+
+// Repetir
+repeatBtn.addEventListener('click', () => {
+  repeat = !repeat;
+  audio.loop = repeat;
+  repeatBtn.style.color = repeat ? '#b88bea' : '';
+});
+
+// Velocidad
+speedBtn.addEventListener('click', () => {
+  speedIndex = (speedIndex + 1) % speeds.length;
+  audio.playbackRate = speeds[speedIndex];
+  speedBtn.textContent = speeds[speedIndex] + '×';
+  speedBtn.style.color = speeds[speedIndex] !== 1 ? '#b88bea' : '';
+});
+
+// Eventos del audio
+audio.addEventListener('play', updatePlayPauseButton);
+audio.addEventListener('pause', updatePlayPauseButton);
+audio.addEventListener('timeupdate', updateProgress);
+audio.addEventListener('loadedmetadata', updateProgress);
+audio.addEventListener('ended', () => {
+  updatePlayPauseButton();
+  progressBarFill.style.width = '0%';
+});
+
+// Actualizar información de la canción
+window.updatePlayerDisplay = function(title, artist, coverSrc) {
+  playerTitleDisplay.textContent = title || 'Canción';
+  playerArtistDisplay.textContent = artist || 'Artista';
+  if (coverSrc) playerCover.src = coverSrc;
+};
+  </script> 
 </body></html>
