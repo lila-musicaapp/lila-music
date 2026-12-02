@@ -349,8 +349,8 @@ function renderWrapped(){
   let mins=Math.floor(wrapped.seconds/60);
   $('wMinutes').textContent=mins+' min';
   $('wPlays').textContent=wrapped.plays;
-  let artists=Object.entries(wrapped.artists).sort((a,b)=>b[1]-a[1]);
-  let tracks=Object.entries(wrapped.tracks).sort((a,b)=>b[1]-a[1]);
+  let artists=Object.entries(wrapped.artists||{}).sort((a,b)=>b[1]-a[1]);
+let tracks=Object.entries(wrapped.tracks||{}).sort((a,b)=>b[1]-a[1]);
   $('wArtist').textContent=artists[0]?.[0]||'Aún sin datos';
   $('wArtistSub').textContent=artists[0]?.[1]+' reproducciones'||'Añade artista al reproducir';
   $('wSong').textContent=tracks[0]?.[0]||'Aún sin datos';
