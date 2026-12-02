@@ -296,19 +296,86 @@ async function searchAudius(){
   }finally{$("audiusSearch").disabled=false;}
 }
 $("audiusSearch").addEventListener("click",searchAudius);
-$("audiusQuery").addEventListener("keydown",event=>{if(event.key==="Enter")searchAudius();});
 
-function validUrl(v){try{let u=new URL(v);return ['http:','https:'].includes(u.protocol)}catch{return false}}
-let wrapped=JSON.parse(localStorage.getItem('lilaWrapped2026')||'{"seconds":0,"plays":0,"tracks":{},"artists":{},"genres":{}}');
-let activeTrack=null,lastTick=0,trackCounted=false;
-function saveWrapped(){localStorage.setItem('lilaWrapped2026',JSON.stringify(wrapped));renderWrapped();}
-function trackKey(){return $('trackName').value.trim()||$('audioUrl').value.trim().split('/').pop().split('?')[0]||'Audio sin nombre';}
-$('playAudio').onclick=()=>{let url=$('audioUrl').value.trim();if(!validUrl(url)){alert('Pega un enlace https:// válido a un archivo de audio.');return;}let title=trackKey(),artist=$('artistName').value.trim()||'Artista no indicado',genre=$('genreName').value.trim()||'Género no indicado';audio.src=url;activeTrack={title,artist,genre};trackCounted=false;audio.play().then(()=>{$('nowTitle').textContent=title;$('nowSub').textContent='Reproduciendo audio';}).catch(()=>alert('No se pudo reproducir. Comprueba que sea un enlace directo a un archivo de audio compatible.'));};
-audio.addEventListener('play',()=>{lastTick=Date.now();if(activeTrack&&!trackCounted){wrapped.plays++;wrapped.tracks[activeTrack.title]=(wrapped.tracks[activeTrack.title]||0)+1;if(activeTrack.artist!=='Artista no indicado')wrapped.artists[activeTrack.artist]=(wrapped.artists[activeTrack.artist]||0)+1;if(activeTrack.genre!=='Género no indicado')wrapped.genres[activeTrack.genre]=(wrapped.genres[activeTrack.genre]||0)+1;trackCounted=true;saveWrapped();}});
-audio.addEventListener('timeupdate',()=>{if(!audio.paused&&!audio.ended&&lastTick){let now=Date.now(),delta=Math.max(0,Math.min(5,(now-lastTick)/1000));wrapped.seconds+=delta;lastTick=now;localStorage.setItem('lilaWrapped2026',JSON.stringify(wrapped));renderWrapped();}});
+$('playAudio').onclick=()=>{
+  let url=$('audioUrl').value.trim();
+  if(!validUrl(url)){
+    alert('Pega un enlace https:// válido a un archivo de audio.');
+    return;
+  }
+  let title=trackKey();
+  let artist=$('artistName').value.trim()||'Artista no indicado';
+  let genre=$('genreName').value.trim()||'Género no indicado';
+  audio.src=url;
+  activeTrack={title,artist,genre};
+  trackCounted=false;
+  audio.play().then(()=>{
+    $('nowTitle').textContent=title;
+    $('nowSub').textContent='Reproduciendo audio';
+  }).catch(()=>{
+    alert('No se pudo reproducir.\nComprueba que sea un enlace directo a un archivo de audio compatible.');
+  });
+};
+
+audio.addEventListener('play',()=>{
+  lastTick=Date.now();
+  if(activeTrack&&!trackCounted){
+    wrapped.plays++;
+    wrapped.tracks[activeTrack.title]=(wrapped.tracks[activeTrack.title]||0)+1;
+    if(activeTrack.artist!=='Artista no indicado')
+      wrapped.artists[activeTrack.artist]=(wrapped.artists[activeTrack.artist]||0)+1;
+    if(activeTrack.genre!=='Género no indicado')
+      wrapped.genres[activeTrack.genre]=(wrapped.genres[activeTrack.genre]||0)+1;
+    trackCounted=true;
+    saveWrapped();
+  }
+});
+
+audio.addEventListener('timeupdate',()=>{
+  if(!audio.paused&&!audio.ended&&lastTick){
+    let now=Date.now();
+    let delta=Math.max(0,Math.min(5,(now-lastTick)/1000));
+    wrapped.seconds+=delta;
+    lastTick=now;
+    localStorage.setItem('lilaWrapped2026',JSON.stringify(wrapped));
+    renderWrapped();
+  }
+});
+
 audio.addEventListener('pause',()=>{lastTick=0;});
 audio.addEventListener('ended',()=>{lastTick=0;trackCounted=false;});
-function renderWrapped(){let mins=Math.floor(wrapped.seconds/60);$('wMinutes').textContent=mins+' min';$('wPlays').textContent=wrapped.plays;$('wArtist').textContent=Object.entries(wrapped.artists).sort((a,b)=>b[1]-a[1])[0]?.[0]||'Aún sin datos';$('wArtistSub').textContent=Object.entries(wrapped.artists).sort((a,b)=>b[1]-a[1])[0]?.[1]+' reproducciones'||'Añade artista al reproducir';$('wSong').textContent=Object.entries(wrapped.tracks).sort((a,b)=>b[1]-a[1])[0]?.[0]||'Aún sin datos';$('wSongSub').textContent=Object.entries(wrapped.tracks).sort((a,b)=>b[1]-a[1])[0]?.[1]+' reproducciones'||'Se irá completando con el uso';let top=Object.entries(wrapped.tracks).sort((a,b)=>b[1]-a[1]).slice(0,5);$('wTopSongs').innerHTML=top.length?top.map((x,i)=>'<div class="item"><span>'+(i+1)+'. '+escapeText(x[0])+'</span><strong>'+x[1]+'</strong></div>').join(''):'Todavía no hay reproducciones registradas.';let genres=Object.entries(wrapped.genres).sort((a,b)=>b[1]-a[1]);$('wGenres').innerHTML=genres.length?genres.map(x=>'<div class="item"><span>'+escapeText(x[0])+'</span><strong>'+x[1]+'</strong></div>').join(''):'Todavía no hay datos.';}
+
+function renderWrapped(){
+  let mins=Math.floor(wrapped.seconds/60);
+  $('wMinutes').textContent=mins+' min';
+  $('wPlays').textContent=wrapped.plays;
+  let artists=Object.entries(wrapped.artists).sort((a,b)=>b[1]-a[1]);
+  let tracks=Object.entries(wrapped.tracks).sort((a,b)=>b[1]-a[1]);
+  $('wArtist').textContent=artists[0]?.[0]||'Aún sin datos';
+  $('wArtistSub').textContent=artists[0]?.[1]+' reproducciones'||'Añade artista al reproducir';
+  $('wSong').textContent=tracks[0]?.[0]||'Aún sin datos';
+  $('wSongSub').textContent=tracks[0]?.[1]+' reproducciones'||'Se irá completando con el uso';
+  let top=tracks.slice(0,5);
+  $('wTopSongs').innerHTML=top.length
+    ?top.map((x,i)=>'<div class="item"><span>'+(i+1)+'. '+escapeText(x[0])+'</span><strong>'+x[1]+'</strong></div>').join('')
+    :'Todavía no hay reproducciones registradas.';
+  let genres=Object.entries(wrapped.genres).sort((a,b)=>b[1]-a[1]);
+  $('wGenres').innerHTML=genres.length
+    ?genres.map(x=>'<div class="item"><span>'+escapeText(x[0])+'</span><strong>'+x[1]+'</strong></div>').join('')
+    :'Todavía no hay datos.';
+}
+
+function escapeText(s){
+  return String(s).replace(/[&<>"']/g,c=>({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  }[c]));
+}
+
+
 function escapeText(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 $('shareWrapped').onclick=()=>{let top=Object.entries(wrapped.tracks).sort((a,b)=>b[1]-a[1])[0]?.[0]||'Estoy empezando mi año musical';let msg='💜 Mi Lila Wrapped 2026\n⏱ '+Math.floor(wrapped.seconds/60)+' minutos escuchados\n🎵 '+wrapped.plays+' reproducciones\n🏆 Mi canción top: '+top+'\n#LilaWrapped';if(navigator.share)navigator.share({title:'Mi Lila Wrapped 2026',text:msg}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(msg).then(()=>alert('Resumen copiado para compartir.'));else alert(msg);};
 $('resetWrapped').onclick=()=>{if(confirm('¿Seguro que quieres borrar tus estadísticas de Lila Wrapped?')){wrapped={seconds:0,plays:0,tracks:{},artists:{},genres:{}};saveWrapped();}};
