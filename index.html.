@@ -8,7 +8,27 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>Lila Music</title>
-<style>
+/* ===== REPRODUCTOR PERSONALIZADO ESTILO LILA MUSIC ===== */
+.custom-player{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:16px 20px;background:linear-gradient(180deg,#2a213b,#171121);border:1px solid #49365e;border-radius:18px;margin:16px 0;flex-wrap:wrap}
+.player-left{display:flex;align-items:center;gap:12px;min-width:180px;flex:1}
+.player-cover{width:56px;height:56px;border-radius:10px;object-fit:cover;background:#302341}
+.player-info h4{margin:0;font-size:14px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.player-info p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+.player-center{display:flex;flex-direction:column;align-items:center;gap:8px;flex:2;min-width:250px}
+.controls-main{display:flex;align-items:center;gap:10px}
+.control-btn{background:transparent;border:0;color:var(--text);font-size:20px;cursor:pointer;padding:8px 12px;border-radius:50%;transition:background .2s}
+.control-btn:hover{background:rgba(255,255,255,.08)}
+.control-btn.main-play{background:linear-gradient(120deg,#b88bea,#8854c6);color:#fff;width:44px;height:44px;display:grid;place-items:center;font-size:18px}
+.control-btn.main-play:hover{transform:scale(1.05)}
+.progress-container{display:flex;align-items:center;gap:10px;width:100%;max-width:450px}
+.progress-bar{flex:1;height:6px;background:#392c4c;border-radius:3px;cursor:pointer;position:relative}
+.progress-fill{height:100%;background:linear-gradient(90deg,#b88bea,#e5b8ff);border-radius:3px;width:0%;transition:width .1s ease}
+#currentTime,#durationTime{font-size:11px;color:var(--muted);min-width:35px;text-align:center}
+.player-right{display:flex;align-items:center;gap:8px;min-width:120px;justify-content:flex-end}
+.control-btn-small{background:transparent;border:0;color:var(--muted);font-size:14px;cursor:pointer;padding:6px 10px;border-radius:6px}
+.control-btn-small:hover{color:var(--text);background:rgba(255,255,255,.05)}
+@media(max-width:768px){.custom-player{flex-direction:column;gap:12px}.player-center{order:3;width:100%}}
+ <style>
 :root{--bg:#100d18;--panel:#1d1728;--panel2:#281f38;--purple:#a879e8;--pink:#e5b8ff;--text:#f8f3ff;--muted:#b9abc9;--line:#392c4c}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#302044 0,#100d18 48%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
 header{padding:22px max(18px,calc((100vw - 1050px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px}
