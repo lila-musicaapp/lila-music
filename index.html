@@ -59,6 +59,56 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 .audius-meta strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .audius-meta span{display:block;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .audius-result button{padding:9px 12px;flex:none}
+  /* MINI REPRODUCTOR LILA */
+.bottom{
+  min-height:82px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  padding:10px 24px;
+  background:#171121f5;
+  border-top:1px solid #49365e;
+  z-index:100;
+}
+.now-track{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:220px;
+  flex:1;
+}
+#nowCover{
+  width:55px;
+  height:55px;
+  object-fit:cover;
+  border-radius:9px;
+  background:#302341;
+}
+.mini-controls{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  width:min(40%,420px);
+}
+#miniToggle{
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  background:#c69af3;
+  color:#21152e;
+  font-size:18px;
+}
+#miniProgress{
+  accent-color:#c69af3;
+  cursor:pointer;
+}
+@media(max-width:560px){
+  .bottom{padding:9px 12px;gap:8px}
+  .now-track{min-width:0}
+  #nowCover{width:43px;height:43px}
+  .mini-controls{width:38%;gap:5px}
+}
 \n</style>
 </head>
 <body>
