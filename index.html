@@ -155,7 +155,20 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 </section>
 <footer>Hecha para ti · Gratis y ligera · La disponibilidad de música depende de las fuentes enlazadas.</footer>
 </main>
-<div class="bottom"><div class="now"><strong id="nowTitle">Nada reproduciéndose</strong><span id="nowSub">Lila Music</span></div><button id="installBtn" class="primary hidden">Instalar app</button></div>
+<div class="bottom">
+  <div class="now-track">
+    <img id="nowCover" src="icon-192.png" alt="Portada">
+    <div class="now">
+      <strong id="nowTitle">Nada reproduciéndose</strong>
+      <span id="nowSub">Lila Music</span>
+    </div>
+  </div>
+  <div class="mini-controls">
+    <button id="miniToggle" type="button">▶</button>
+    <input id="miniProgress" type="range" min="0" max="100" value="0">
+  </div>
+  <button id="installBtn" class="primary hidden">Instalar app</button>
+</div>
 </div><!-- appShell -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
