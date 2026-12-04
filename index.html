@@ -362,7 +362,8 @@ function renderAudiusResults(tracks){
       activeTrack={title:titleText,artist:artistText,genre:track.genre||"Género no indicado"};
       trackCounted=false; audio.src=stream;
       audio.play().then(()=>{
-        $("nowTitle").textContent=titleText; $("nowSub").textContent="Audius · "+artistText; $("audioStatus").textContent="Reproduciendo desde Audius.";
+      $("nowCover").src=audiusArtwork(track)||"icon-192.png";
+$("nowTitle").textContent=titleText; $("nowSub").textContent="Audius · "+artistText; $("audioStatus").textContent="Reproduciendo desde Audius.";
       }).catch(()=>{
         $("audioStatus").textContent="Esta canción no se pudo reproducir. Puede tener restricciones o no estar disponible temporalmente.";
       });
