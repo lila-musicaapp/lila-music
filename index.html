@@ -251,6 +251,34 @@ supabaseClient.auth.getSession().then(({data,error})=>{
 
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tabpage').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));}));
 const audio=$('player'); let repeat=false,speedIndex=0,timer=null; const speeds=[1,1.25,1.5,0.75];
+  // Controles del mini reproductor Lila
+$("miniToggle").addEventListener("click",()=>{
+  if(audio.paused){
+    audio.play().catch(()=>{});
+  }else{
+    audio.pause();
+  }
+});
+
+audio.addEventListener("play",()=>{
+  $("miniToggle").textContent="Ⅱ";
+});
+
+audio.addEventListener("pause",()=>{
+  $("miniToggle").textContent="▶";
+});
+
+audio.addEventListener("timeupdate",()=>{
+  if(audio.duration){
+    $("miniProgress").value=(audio.currentTime/audio.duration)*100;
+  }
+});
+
+$("miniProgress").addEventListener("input",()=>{
+  if(audio.duration){
+    audio.currentTime=(Number($("miniProgress").value)/100)*audio.duration;
+  }
+});
 // Audius: búsqueda pública de pistas y reproducción en el reproductor de Lila Music.
 const AUDIUS_API = "https://api.audius.co/v1";
 const AUDIUS_APP_NAME = "LilaMusic";
