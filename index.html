@@ -228,7 +228,7 @@ main{padding-bottom:125px!important}
 <h2>🎧 Descubre música por género</h2>
 <p class="small">Explora canciones por estilo, ambiente o actividad.</p>
 <div class="lila-chips">
-<button type="button" data-lila-query="rock">🎸 Rock</button><button type="button" data-lila-query="pop">💜 Pop</button><button type="button" data-lila-query="folk">🪕 Folk</button><button type="button" data-lila-query="hip hop">🎤 Hip hop</button><button type="button" data-lila-query="ambient">🌌 Ambiental</button><button type="button" data-lila-query="jazz">🎷 Jazz</button><button type="button" data-lila-query="electronic">🎛️ Electrónica</button><button type="button" data-lila-query="classical">🎻 Clásica</button>
+<button type="button" data-lila-query="rock">🎸 Rock</button><button type="button" data-lila-query="pop">💜 Pop</button><button type="button" data-lila-query="folk">🪕 Folk</button><button type="button" data-lila-query="hip hop">🎤 Hip hop</button><button type="button" data-lila-query="ambient">🌌 Ambiental</button><button type="button" data-lila-query="jazz">🎷 Jazz</button><button type="button" data-lila-query="electronic">🎛️ Electrónica</button><button type="button" data-lila-query="classical">🎻 Clásica</button><button type="button" data-lila-query="latin">💃 Latina</button><button type="button" data-lila-query="reggae">🌴 Reggae</button><button type="button" data-lila-query="metal">🤘 Metal</button><button type="button" data-lila-query="country">🤠 Country</button><button type="button" data-lila-query="blues">🎸 Blues</button><button type="button" data-lila-query="funk">🪩 Funk</button><button type="button" data-lila-query="rnb">🎙️ R&B</button><button type="button" data-lila-query="indie">🎧 Indie</button><button type="button" data-lila-query="soundtrack">🎬 Bandas sonoras</button><button type="button" data-lila-query="dance">🕺 Dance</button><button type="button" data-lila-query="chillout">☁️ Chillout</button><button type="button" data-lila-query="world">🌍 World music</button>
 </div>
 <h3 style="margin-top:20px">✨ Música para cada momento</h3>
 <div class="lila-playlists">
@@ -484,14 +484,14 @@ async function searchLila(queryOverride,genreMode){
   $("audiusQuery").value=query;
   $("audiusSearch").disabled=true; $("audiusStatus").textContent="Buscando canciones…"; $("audiusResults").innerHTML="";
   const audiusTask=(async()=>{
-    const url=AUDIUS_API+"/tracks/search?query="+encodeURIComponent(query)+"&limit=15&app_name="+encodeURIComponent(AUDIUS_APP_NAME);
+    const url=AUDIUS_API+"/tracks/search?query="+encodeURIComponent(query)+"&limit=30&app_name="+encodeURIComponent(AUDIUS_APP_NAME);
     const response=await fetch(url,{headers:{"Accept":"application/json"}});
     if(!response.ok)throw new Error("Audius "+response.status);
     const payload=await response.json();
     return (payload&&payload.data?payload.data:[]).map(track=>({...track,provider:"audius"}));
   })();
   const jamendoTask=(async()=>{
-    const params=new URLSearchParams({client_id:JAMENDO_CLIENT_ID,format:"json",limit:"15",audioformat:"mp32",type:"single albumtrack",include:"musicinfo"});
+    const params=new URLSearchParams({client_id:JAMENDO_CLIENT_ID,format:"json",limit:"50",audioformat:"mp32",type:"single albumtrack",include:"musicinfo"});
     if(genreMode)params.set("fuzzytags",query);else params.set("search",query);
     const response=await fetch("https://api.jamendo.com/v3.0/tracks/?"+params.toString(),{headers:{"Accept":"application/json"}});
     if(!response.ok)throw new Error("Jamendo "+response.status);
