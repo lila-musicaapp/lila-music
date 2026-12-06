@@ -264,7 +264,7 @@ main{padding-bottom:125px!important}
 <section id="library" class="tabpage hidden">
 <div class="panel"><h2>Mi biblioteca 💜</h2><p class="small">Guarda tus enlaces favoritos en este dispositivo. No se sincronizan automáticamente entre tu celular y laptop.</p>
 <div class="row"><input id="favName" placeholder="Nombre de la canción o video"><input id="favUrl" placeholder="Enlace"><button class="primary" id="addFav">Guardar</button></div>
-<div id="favorites"></div><h3 style="margin-top:18px">🎵 Mi música guardada</h3><p class="small">Tus canciones guardadas de Audius y Jamendo quedan en este dispositivo.</p><div id="audiusSaved"></div>
+<div id="favorites"></div><h3 style="margin-top:18px">🎵 Mi música guardada</h3><p class="small">Tus canciones guardadas quedan en este dispositivo.</p><div id="audiusSaved"></div>
 </div>
 </section>
 
@@ -506,7 +506,7 @@ async function searchLila(queryOverride,genreMode){
   for(let i=0;i<max;i++){if(audius[i])mixed.push(audius[i]);if(jamendo[i])mixed.push(jamendo[i]);}
   renderAudiusResults(mixed);
   const errors=results.filter(x=>x.status==="rejected").length;
-  $("audiusStatus").textContent=mixed.length?"Encontramos "+mixed.length+" canciones · Audius: "+audius.length+" · Jamendo: "+jamendo.length+(errors?" (una fuente no respondió).":""):"No hubo resultados. Comprueba tu conexión o prueba otra búsqueda.";
+  $("audiusStatus").textContent=mixed.length?"Encontramos "+mixed.length+" canciones para ti."+(errors?" Algunas canciones podrían no estar disponibles.":""):"No hubo resultados. Comprueba tu conexión o prueba otra búsqueda.";
   if(errors)console.warn("Lila Music: una fuente de búsqueda no respondió.",results);
   $("audiusSearch").disabled=false;
 }
@@ -731,7 +731,7 @@ $('loadSoundcloud').addEventListener('click',()=>{
  $('nowTitle').textContent='Reproduciendo';$('nowSub').textContent='Lila Music';$('nowCover').src='icon-192.png';
 });
 $('searchSoundcloud').addEventListener('click',()=>{
- const q=prompt('¿Qué canción o artista quieres buscar en SoundCloud?');
+ const q=prompt('¿Qué canción o artista quieres buscar?');
  if(q&&q.trim())window.open('https://soundcloud.com/search?q='+encodeURIComponent(q.trim()),'_blank','noopener');
 });
 
