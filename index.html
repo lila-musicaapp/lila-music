@@ -211,14 +211,22 @@ main{padding-bottom:125px!important}
 <section id="music" class="tabpage">
 <div class="panel">
 <h2>🔎 Buscar música en Lila Music</h2>
-<p class="small">Busca una sola vez en Audius y Jamendo. Los resultados compatibles se reproducen aquí mismo. 💜</p>
-<div class="row"><input id="audiusQuery" type="search" placeholder="Escribe una canción, artista o género..." aria-label="Buscar canciones en Audius y Jamendo"><button class="primary" id="audiusSearch">Buscar</button></div>
-<p id="audiusStatus" class="small" role="status">Escribe una canción o artista para buscar en ambas plataformas.</p>
+<p class="small">Encuentra canciones y escucha tus favoritas sin salir de Lila Music. 💜</p>
+<div class="row"><input id="audiusQuery" type="search" placeholder="Escribe una canción, artista o género..." aria-label="Buscar canciones"><button class="primary" id="audiusSearch">Buscar</button></div>
+<p id="audiusStatus" class="small" role="status">Escribe una canción o artista para comenzar.</p>
 <div id="audiusResults"></div>
+</div>
+
+<div class="panel" id="soundcloudPanel">
+<h2>🎵 Escuchar desde un enlace</h2>
+<p class="small">Pega el enlace público de una canción o lista para escucharla aquí.</p>
+<div class="row"><input id="soundcloudUrl" type="url" placeholder="Pega aquí el enlace de una canción o lista"><button class="primary" id="loadSoundcloud">Reproducir</button><button id="searchSoundcloud">Buscar ↗</button></div>
+<iframe id="soundcloudFrame" title="Reproductor de música" scrolling="no" allow="autoplay" class="hidden"></iframe>
+<p id="soundcloudStatus" class="small">La reproducción depende de la disponibilidad y los permisos de la canción.</p>
 </div>
 <div class="panel" id="lilaDiscover">
 <h2>🎧 Descubre música por género</h2>
-<p class="small">Explora música independiente de ambas bibliotecas.</p>
+<p class="small">Explora canciones por estilo, ambiente o actividad.</p>
 <div class="lila-chips">
 <button type="button" data-lila-query="rock">🎸 Rock</button><button type="button" data-lila-query="pop">💜 Pop</button><button type="button" data-lila-query="folk">🪕 Folk</button><button type="button" data-lila-query="hip hop">🎤 Hip hop</button><button type="button" data-lila-query="ambient">🌌 Ambiental</button><button type="button" data-lila-query="jazz">🎷 Jazz</button><button type="button" data-lila-query="electronic">🎛️ Electrónica</button><button type="button" data-lila-query="classical">🎻 Clásica</button>
 </div>
@@ -229,14 +237,6 @@ main{padding-bottom:125px!important}
 <button type="button" data-lila-query="relax chill acoustic">🌿 Para relajarte</button>
 <button type="button" data-lila-query="sleep calm ambient">🌙 Para dormir</button>
 </div>
-</div>
-
-<div class="panel" id="soundcloudPanel">
-<h2>🟠 SoundCloud</h2>
-<p class="small">Pega el enlace público de una canción o lista de SoundCloud para reproducirla con su reproductor oficial. También puedes buscar en SoundCloud.</p>
-<div class="row"><input id="soundcloudUrl" type="url" placeholder="Pega aquí el enlace de SoundCloud"><button class="primary" id="loadSoundcloud">Reproducir</button><button id="searchSoundcloud">Buscar ↗</button></div>
-<iframe id="soundcloudFrame" title="Reproductor oficial de SoundCloud" scrolling="no" allow="autoplay" class="hidden"></iframe>
-<p id="soundcloudStatus" class="small">La reproducción y disponibilidad dependen de SoundCloud y de los permisos del artista.</p>
 </div>
 <div class="panel" style="display:none">
 <h2>Reproducir música desde un enlace</h2>
@@ -472,8 +472,7 @@ function renderAudiusResults(tracks){
     const title=document.createElement("strong"); title.textContent=track.title||"Canción sin título";
     const duration=track.duration?formatDuration(track.duration):"";
     const artist=document.createElement("span"); artist.textContent=lilaTrackArtist(track)+(duration?" · "+duration:"");
-    const source=document.createElement("span"); source.className="small"; source.textContent=track.provider==="jamendo"?"Jamendo":"Audius";
-    meta.append(title,artist,source);
+    meta.append(title,artist);
     const play=document.createElement("button"); play.className="primary"; play.type="button"; play.textContent="▶ Escuchar";
     play.addEventListener("click",()=>lilaPlayAudiusAt(index));
     row.append(cover,meta,play); root.append(row);
@@ -483,7 +482,7 @@ async function searchLila(queryOverride,genreMode){
   const query=(queryOverride||$("audiusQuery").value).trim();
   if(!query){$("audiusStatus").textContent="Escribe el nombre de una canción, artista o género.";return;}
   $("audiusQuery").value=query;
-  $("audiusSearch").disabled=true; $("audiusStatus").textContent="Buscando en Audius y Jamendo…"; $("audiusResults").innerHTML="";
+  $("audiusSearch").disabled=true; $("audiusStatus").textContent="Buscando canciones…"; $("audiusResults").innerHTML="";
   const audiusTask=(async()=>{
     const url=AUDIUS_API+"/tracks/search?query="+encodeURIComponent(query)+"&limit=15&app_name="+encodeURIComponent(AUDIUS_APP_NAME);
     const response=await fetch(url,{headers:{"Accept":"application/json"}});
@@ -645,7 +644,7 @@ function lilaRenderSaved(){
  if(!lilaSavedTracks.length){root.innerHTML='<p class="small">Todavía no guardaste canciones.</p>';return;}
  lilaSavedTracks.forEach((track,i)=>{
   const row=document.createElement("div");row.className="item";
-  const name=document.createElement("span");name.textContent=(track.title||"Canción")+" · "+lilaTrackArtist(track)+" · "+((track.provider||"audius")==="jamendo"?"Jamendo":"Audius");
+  const name=document.createElement("span");name.textContent=(track.title||"Canción")+" · "+lilaTrackArtist(track);
   const actions=document.createElement("div");const play=document.createElement("button");play.textContent="▶ Escuchar";
   play.onclick=()=>{lilaQueue=[track];lilaIndex=0;lilaPersistQueue();lilaPlayAudiusAt(0);document.querySelector('[data-tab="music"]').click();};
   const remove=document.createElement("button");remove.textContent="Quitar";remove.onclick=()=>{lilaSavedTracks.splice(i,1);localStorage.setItem("lilaSavedTracks",JSON.stringify(lilaSavedTracks));lilaRenderSaved();};
@@ -653,7 +652,7 @@ function lilaRenderSaved(){
  });
 }
 function lilaSaveCurrent(){
- const track=lilaQueue[lilaIndex];if(!track){$("audioStatus").textContent="Selecciona una canción de Audius o Jamendo para guardarla.";return;}
+ const track=lilaQueue[lilaIndex];if(!track){$("audioStatus").textContent="Selecciona una canción para guardarla.";return;}
  const provider=track.provider||"audius";
  if(lilaSavedTracks.some(x=>(x.provider||"audius")===provider&&String(x.id)===String(track.id))){$("lilaSaveTrack").textContent="♥ Guardada";return;}
  lilaSavedTracks.unshift(track);lilaSavedTracks=lilaSavedTracks.slice(0,100);
@@ -694,11 +693,11 @@ function lilaPlayAudiusAt(index){
  lilaSource=isJamendo?"audio":"audius";
  $("trackName").value=title;$("artistName").value=artist;$("genreName").value=genre;$("audioUrl").value=stream;
  activeTrack={title,artist,genre,provider:track.provider||"audius",trackId:track.id};trackCounted=false;audio.src=stream;audio.loop=lilaRepeat;
- $("nowCover").src=lilaTrackCover(track);$("nowTitle").textContent=title;$("nowSub").textContent=(isJamendo?"Jamendo":"Audius")+" · "+artist;
+ $("nowCover").src=lilaTrackCover(track);$("nowTitle").textContent=title;$("nowSub").textContent=artist;
  lilaSyncPlayerInfo();
  $("lilaSaveTrack").textContent=lilaSavedTracks.some(x=>(x.provider||"audius")===(track.provider||"audius")&&String(x.id)===String(track.id))?"♥ Guardada":"♡ Guardar en mi biblioteca";
  lilaLoadLyrics(title,artist);
- audio.play().then(()=>$("audioStatus").textContent="Reproduciendo desde "+(isJamendo?"Jamendo":"Audius")+".").catch(()=>$("audioStatus").textContent="No se pudo reproducir esta pista.");
+ audio.play().then(()=>$("audioStatus").textContent="Reproduciendo en Lila Music.").catch(()=>$("audioStatus").textContent="No se pudo reproducir esta pista.");
 }
 function lilaMove(direction){
  if(!lilaQueue.length)return;
@@ -726,10 +725,10 @@ function lilaUpdateLyric(){
 }
 $('loadSoundcloud').addEventListener('click',()=>{
  const raw=$('soundcloudUrl').value.trim();
- if(!validUrl(raw)||!/(^|\.)soundcloud\.com$/i.test(new URL(raw).hostname.replace(/^www\./,''))){$('soundcloudStatus').textContent='Pega un enlace público válido de SoundCloud.';return;}
+ if(!validUrl(raw)||!/(^|\.)soundcloud\.com$/i.test(new URL(raw).hostname.replace(/^www\./,''))){$('soundcloudStatus').textContent='Pega un enlace público válido.';return;}
  $('soundcloudFrame').src='https://w.soundcloud.com/player/?url='+encodeURIComponent(raw)+'&auto_play=false&visual=true&show_artwork=true';
- $('soundcloudFrame').classList.remove('hidden');lilaSource='soundcloud';lilaSoundcloudReady=false;lilaBindSoundcloudWidget();$('soundcloudStatus').textContent='Reproductor oficial de SoundCloud cargado. La canción se reproduce dentro de su reproductor.';
- $('nowTitle').textContent='SoundCloud';$('nowSub').textContent='Reproductor oficial';$('nowCover').src='icon-192.png';
+ $('soundcloudFrame').classList.remove('hidden');lilaSource='soundcloud';lilaSoundcloudReady=false;lilaBindSoundcloudWidget();$('soundcloudStatus').textContent='Reproductor cargado. La canción se reproduce aquí.';
+ $('nowTitle').textContent='Reproduciendo';$('nowSub').textContent='Lila Music';$('nowCover').src='icon-192.png';
 });
 $('searchSoundcloud').addEventListener('click',()=>{
  const q=prompt('¿Qué canción o artista quieres buscar en SoundCloud?');
@@ -749,7 +748,7 @@ function lilaSyncMiniButtons(){
  $('lilaRepeat').textContent='🔁 Repetir: '+(lilaRepeat?'sí':'no');
 }
 function lilaSoundcloudAction(action){
- if(!lilaSoundcloudWidget||!lilaSoundcloudReady){$('soundcloudStatus').textContent='Primero carga una canción o lista de SoundCloud y espera a que aparezca el reproductor.';return false;}
+ if(!lilaSoundcloudWidget||!lilaSoundcloudReady){$('soundcloudStatus').textContent='Primero carga una canción o lista y espera a que aparezca el reproductor.';return false;}
  try{
   if(action==='play')lilaSoundcloudWidget.play();
   else if(action==='pause')lilaSoundcloudWidget.pause();
@@ -759,11 +758,11 @@ function lilaSoundcloudAction(action){
   else if(action==='shuffle'){
    lilaSoundcloudWidget.getSounds(sounds=>{
     if(sounds&&sounds.length>1)lilaSoundcloudWidget.skip(Math.floor(Math.random()*sounds.length));
-    else $('soundcloudStatus').textContent='Para usar aleatorio en SoundCloud, carga una lista con varias canciones.';
+    else $('soundcloudStatus').textContent='Para usar aleatorio, carga una lista con varias canciones.';
    });
   }
   return true;
- }catch(_){$('soundcloudStatus').textContent='SoundCloud no permitió ejecutar ese control en este momento.';return false;}
+ }catch(_){$('soundcloudStatus').textContent='No se pudo ejecutar ese control en este momento.';return false;}
 }
 function lilaBindSoundcloudWidget(){
  if(!window.SC||!window.SC.Widget)return;
@@ -771,7 +770,7 @@ function lilaBindSoundcloudWidget(){
   lilaSoundcloudWidget=window.SC.Widget($('soundcloudFrame'));
   lilaSoundcloudWidget.bind(window.SC.Widget.Events.READY,()=>{
    lilaSoundcloudReady=true;lilaSource='soundcloud';
-   $('nowTitle').textContent='SoundCloud';$('nowSub').textContent='Reproductor oficial de SoundCloud';
+   $('nowTitle').textContent='Reproduciendo';$('nowSub').textContent='Lila Music';
    $('nowCover').src='icon-192.png';$('miniToggle').textContent='▶';
   });
   lilaSoundcloudWidget.bind(window.SC.Widget.Events.PLAY,()=>{$('miniToggle').textContent='Ⅱ';$('lilaPlay').textContent='Ⅱ';});
