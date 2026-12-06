@@ -167,6 +167,13 @@ main{padding-bottom:125px!important}
  .bottom .mini-controls #miniToggle{width:40px!important;height:40px!important}
 }
 
+
+/* Tarjetas informativas más compactas */
+.grid .tile{padding:10px 13px!important;border-radius:14px!important}
+.grid .tile h3{font-size:14px!important;margin:0 0 5px!important}
+.grid .tile p{font-size:11px!important;line-height:1.35!important;margin:0!important}
+.grid{gap:9px!important}
+
 </style>
 </head>
 <body>
@@ -404,15 +411,6 @@ supabaseClient.auth.getSession().then(({data,error})=>{
 
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tabpage').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));}));
 const audio=$('player'); let repeat=false,speedIndex=0,timer=null; const speeds=[1,1.25,1.5,0.75];
-  // Controles del mini reproductor Lila
-$("miniToggle").addEventListener("click",()=>{
-  if(audio.paused){
-    audio.play().catch(()=>{});
-  }else{
-    audio.pause();
-  }
-});
-
 audio.addEventListener("play",()=>{
   $("miniToggle").textContent="Ⅱ";
 });
@@ -631,7 +629,10 @@ $('nowCover').addEventListener('click',lilaOpenFull);
 $('nowTitle').addEventListener('click',lilaOpenFull);
 $('lilaBack').addEventListener('click',lilaCloseFull);
 $('lilaSaveTrack').addEventListener('click',lilaSaveCurrent);
-$('lilaPlay').addEventListener('click',()=>audio.paused?audio.play().catch(()=>{}):audio.pause());
+$('lilaPlay').addEventListener('click',()=>{
+ if(lilaSource==='soundcloud'){lilaSoundcloudAction('toggle');return;}
+ if(audio.paused)audio.play().catch(()=>{});else audio.pause();
+});
 $('lilaPrev').addEventListener('click',()=>lilaMove(-1));
 $('lilaNext').addEventListener('click',()=>lilaMove(1));
 $('lilaShuffle').addEventListener('click',()=>{lilaShuffle=!lilaShuffle;lilaSyncMiniButtons();if(lilaSource==='soundcloud'&&lilaShuffle)lilaSoundcloudAction('shuffle');});
@@ -727,8 +728,8 @@ function lilaBindSoundcloudWidget(){
    $('nowTitle').textContent='SoundCloud';$('nowSub').textContent='Reproductor oficial de SoundCloud';
    $('nowCover').src='icon-192.png';$('miniToggle').textContent='▶';
   });
-  lilaSoundcloudWidget.bind(window.SC.Widget.Events.PLAY,()=>{$('miniToggle').textContent='Ⅱ';});
-  lilaSoundcloudWidget.bind(window.SC.Widget.Events.PAUSE,()=>{$('miniToggle').textContent='▶';});
+  lilaSoundcloudWidget.bind(window.SC.Widget.Events.PLAY,()=>{$('miniToggle').textContent='Ⅱ';$('lilaPlay').textContent='Ⅱ';});
+  lilaSoundcloudWidget.bind(window.SC.Widget.Events.PAUSE,()=>{$('miniToggle').textContent='▶';$('lilaPlay').textContent='▶';});
   lilaSoundcloudWidget.bind(window.SC.Widget.Events.FINISH,()=>{
    if(lilaRepeat){lilaSoundcloudWidget.seekTo(0);lilaSoundcloudWidget.play();}
   });
