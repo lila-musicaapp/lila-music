@@ -486,6 +486,8 @@ $('playAudio').onclick=()=>{
   let title=trackKey();
   let artist=$('artistName').value.trim()||'Artista no indicado';
   let genre=$('genreName').value.trim()||'Género no indicado';
+  // Al iniciar audio directo, los controles deben dejar de actuar sobre el widget de SoundCloud.
+  lilaSource='audio';
   audio.src=url;
   activeTrack={title,artist,genre};
   trackCounted=false;
@@ -753,10 +755,19 @@ $('miniRepeat').addEventListener('click',()=>{
  lilaSyncMiniButtons();
  $('repeatBtn').textContent='🔁 Repetir: '+(lilaRepeat?'sí':'no');
 });
-$('miniToggle').addEventListener('click',()=>{
- if(lilaSource==='soundcloud'){lilaSoundcloudAction('toggle');return;}
- if(audio.paused)audio.play().catch(()=>{});else audio.pause();
-});
+function lilaTogglePlayback(){
+ if(lilaSource==='soundcloud'&&lilaSoundcloudReady){
+  lilaSoundcloudAction('toggle');return;
+ }
+ if(audio.paused){
+  const p=audio.play();
+  if(p&&typeof p.catch==='function')p.catch(()=>{$('audioStatus').textContent='No se pudo reanudar la canción.';});
+ }else{
+  audio.pause();
+ }
+}
+$('miniToggle').addEventListener('click',lilaTogglePlayback);
+$('lilaPlay').onclick=lilaTogglePlayback;
 
 </script>
 </body></html>
