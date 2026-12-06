@@ -141,6 +141,32 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
  #miniToggle{width:42px;height:42px}
 }
 
+
+/* FIX: barra inferior siempre visible en toda la app */
+html,body{padding-bottom:0}
+main{padding-bottom:125px!important}
+.bottom{
+ position:fixed!important;left:0!important;right:0!important;bottom:0!important;
+ display:flex!important;visibility:visible!important;opacity:1!important;
+ min-height:88px!important;height:auto!important;z-index:10000!important;
+ align-items:center!important;justify-content:space-between!important;
+ background:#171121f7!important;border-top:1px solid #694a86!important;
+ padding:10px 18px!important;gap:12px!important;
+}
+.bottom .now-track{display:flex!important;visibility:visible!important;flex:1 1 240px!important;min-width:0!important}
+.bottom .mini-controls{display:flex!important;visibility:visible!important;flex:0 1 760px!important;width:auto!important;min-width:0!important;gap:8px!important;align-items:center!important}
+.bottom .mini-controls button{display:inline-flex!important;visibility:visible!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;min-width:38px!important;height:40px!important;padding:0 8px!important;border-radius:22px!important;background:#2b1e39!important;color:#fff!important}
+.bottom .mini-controls #miniToggle{width:46px!important;height:46px!important;background:#c69af3!important;color:#21152e!important}
+.bottom #miniProgress{display:block!important;visibility:visible!important;flex:1 1 100px!important;width:auto!important;min-width:50px!important;margin:0!important}
+@media(max-width:700px){
+ main{padding-bottom:160px!important}
+ .bottom{flex-wrap:wrap!important;padding:8px 10px!important;gap:7px!important}
+ .bottom .now-track{flex:1 1 100%!important}
+ .bottom .mini-controls{flex:1 1 100%!important;width:100%!important;max-width:none!important;order:2!important}
+ .bottom .mini-controls button{min-width:34px!important;height:36px!important}
+ .bottom .mini-controls #miniToggle{width:40px!important;height:40px!important}
+}
+
 </style>
 </head>
 <body>
