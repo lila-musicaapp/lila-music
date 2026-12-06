@@ -109,7 +109,24 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
   #nowCover{width:43px;height:43px}
   .mini-controls{width:38%;gap:5px}
 }
-\n</style>
+\n
+/* Reproductor ampliado */
+#lilaFullPlayer{position:fixed;inset:0;z-index:9999;background:radial-gradient(ellipse at top,#39244f,#100d18 65%);display:none;overflow:auto;padding:22px}
+#lilaFullPlayer.open{display:flex;flex-direction:column}
+.lila-player-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lila-player-main{width:min(100%,560px);margin:auto;text-align:center;padding:24px 0}
+#lilaFullCover{width:min(68vw,330px);aspect-ratio:1;object-fit:cover;border-radius:22px;box-shadow:0 18px 55px #0008}
+.lila-player-title{font-size:23px;font-weight:800;margin:18px 0 4px;overflow-wrap:anywhere}
+.lila-player-sub{color:var(--muted);margin-bottom:18px}
+.lila-player-buttons{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0}
+.lila-player-buttons button{min-width:48px;min-height:44px}
+#lilaLyrics{margin:22px auto 0;max-height:28vh;overflow:auto;text-align:center;color:#cbbbdc;line-height:2;font-size:15px;width:min(100%,520px)}
+#lilaLyrics .active{color:#fff;font-weight:800;font-size:18px;text-shadow:0 0 16px #c69af3}
+#lilaOpenPlayer{cursor:pointer}
+#soundcloudFrame{width:100%;height:166px;border:0;border-radius:14px;margin-top:12px;background:#100d18}
+@media(max-width:560px){#lilaFullPlayer{padding:14px}.lila-player-main{padding:12px 0}#lilaFullCover{width:min(72vw,290px)}}
+
+</style>
 </head>
 <body>
 <section id="authGate" class="auth-gate">
@@ -149,6 +166,14 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <div class="row"><input id="audiusQuery" type="search" placeholder="Escribe una canción o artista..." aria-label="Buscar canciones en Audius"><button class="primary" id="audiusSearch">Buscar</button></div>
 <p id="audiusStatus" class="small" role="status">Escribe una canción o artista para comenzar.</p>
 <div id="audiusResults"></div>
+</div>
+
+<div class="panel" id="soundcloudPanel">
+<h2>🟠 SoundCloud</h2>
+<p class="small">Pega el enlace público de una canción o lista de SoundCloud para reproducirla con su reproductor oficial. También puedes buscar en SoundCloud.</p>
+<div class="row"><input id="soundcloudUrl" type="url" placeholder="Pega aquí el enlace de SoundCloud"><button class="primary" id="loadSoundcloud">Reproducir</button><button id="searchSoundcloud">Buscar ↗</button></div>
+<iframe id="soundcloudFrame" title="Reproductor oficial de SoundCloud" scrolling="no" allow="autoplay" class="hidden"></iframe>
+<p id="soundcloudStatus" class="small">La reproducción y disponibilidad dependen de SoundCloud y de los permisos del artista.</p>
 </div>
 <div class="panel" style="display:none">
 <h2>Reproducir música desde un enlace</h2>
@@ -219,10 +244,126 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
   </div>
   <button id="installBtn" class="primary hidden">Instalar app</button>
 </div>
+
+<div id="lilaFullPlayer" aria-hidden="true">
+ <div class="lila-player-top"><button id="lilaBack" type="button">← Volver</button><strong>Lila Music 💜</strong><span></span></div>
+ <div class="lila-player-main">
+  <img id="lilaFullCover" src="icon-192.png" alt="Portada de la canción">
+  <div id="lilaFullTitle" class="lila-player-title">Nada reproduciéndose</div>
+  <div id="lilaFullArtist" class="lila-player-sub">Lila Music</div>
+  <input id="lilaFullProgress" type="range" min="0" max="100" value="0">
+  <div class="lila-player-buttons">
+   <button id="lilaShuffle" type="button">🔀 Aleatorio: no</button>
+   <button id="lilaPrev" type="button" aria-label="Anterior">⏮</button>
+   <button id="lilaPlay" class="primary" type="button" aria-label="Reproducir o pausar">▶</button>
+   <button id="lilaNext" type="button" aria-label="Siguiente">⏭</button>
+   <button id="lilaRepeat" type="button">🔁 Repetir: no</button>
+  </div>
+  <h3>Letras</h3><div id="lilaLyrics" aria-live="polite">Busca una canción para consultar sus letras.</div>
+ </div>
+</div>
 </div><!-- appShell -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+/* Cola, reproductor ampliado, letras sincronizadas y SoundCloud */
+let lilaQueue=[], lilaIndex=-1, lilaShuffle=false, lilaRepeat=false, lilaLyricLines=[], lilaLyricsTimer=0;
+function lilaOpenFull(){ $('lilaFullPlayer').classList.add('open'); $('lilaFullPlayer').setAttribute('aria-hidden','false'); }
+function lilaCloseFull(){ $('lilaFullPlayer').classList.remove('open'); $('lilaFullPlayer').setAttribute('aria-hidden','true'); }
+function lilaSyncPlayerInfo(){
+ const title=activeTrack?.title || $('nowTitle').textContent || 'Nada reproduciéndose';
+ const artist=activeTrack?.artist || $('nowSub').textContent || 'Lila Music';
+ $('lilaFullTitle').textContent=title; $('lilaFullArtist').textContent=artist;
+ $('lilaFullCover').src=$('nowCover').src;
+}
+$('nowCover').addEventListener('click',lilaOpenFull);
+$('nowTitle').addEventListener('click',lilaOpenFull);
+$('lilaBack').addEventListener('click',lilaCloseFull);
+$('lilaPlay').addEventListener('click',()=>audio.paused?audio.play().catch(()=>{}):audio.pause());
+$('lilaPrev').addEventListener('click',()=>lilaMove(-1));
+$('lilaNext').addEventListener('click',()=>lilaMove(1));
+$('lilaShuffle').addEventListener('click',()=>{lilaShuffle=!lilaShuffle;$('lilaShuffle').textContent='🔀 Aleatorio: '+(lilaShuffle?'sí':'no');});
+$('lilaRepeat').addEventListener('click',()=>{lilaRepeat=!lilaRepeat;audio.loop=lilaRepeat;$('lilaRepeat').textContent='🔁 Repetir: '+(lilaRepeat?'sí':'no');});
+$('lilaFullProgress').addEventListener('input',()=>{if(audio.duration)audio.currentTime=Number($('lilaFullProgress').value)/100*audio.duration;});
+audio.addEventListener('timeupdate',()=>{if(audio.duration)$('lilaFullProgress').value=audio.currentTime/audio.duration*100; lilaUpdateLyric();});
+audio.addEventListener('play',()=>{$('lilaPlay').textContent='Ⅱ';lilaSyncPlayerInfo();});
+audio.addEventListener('pause',()=>{$('lilaPlay').textContent='▶';});
+audio.addEventListener('ended',()=>{if(!audio.loop)lilaMove(1);});
+function lilaPlayAudiusAt(index){
+ if(index<0||index>=lilaQueue.length)return;
+ lilaIndex=index; const track=lilaQueue[index];
+ const title=track.title||'Canción de Audius', artist=track.user?.name||'Artista de Audius';
+ const stream=AUDIUS_API+'/tracks/'+encodeURIComponent(track.id)+'/stream?app_name='+encodeURIComponent(AUDIUS_APP_NAME);
+ $('trackName').value=title;$('artistName').value=artist;$('genreName').value=track.genre||'Género no indicado';$('audioUrl').value=stream;
+ activeTrack={title,artist,genre:track.genre||'Género no indicado'};trackCounted=false;audio.src=stream;
+ $('nowCover').src=audiusArtwork(track)||'icon-192.png';$('nowTitle').textContent=title;$('nowSub').textContent='Audius · '+artist;
+ lilaSyncPlayerInfo();lilaLoadLyrics(title,artist);
+ audio.play().then(()=>{$('audioStatus').textContent='Reproduciendo desde Audius.';}).catch(()=>$('audioStatus').textContent='No se pudo reproducir esta pista.');
+}
+function lilaMove(direction){
+ if(!lilaQueue.length)return;
+ if(lilaShuffle&&direction>0&&lilaQueue.length>1){let n;do{n=Math.floor(Math.random()*lilaQueue.length)}while(n===lilaIndex);lilaPlayAudiusAt(n);return;}
+ lilaPlayAudiusAt((lilaIndex+direction+lilaQueue.length)%lilaQueue.length);
+}
+function renderAudiusResults(tracks){
+ const root=$('audiusResults');root.innerHTML='';lilaQueue=tracks.slice();lilaIndex=-1;
+ if(!tracks.length){root.innerHTML='<p class="small">No encontramos canciones con esa búsqueda en Audius. Prueba con otro nombre.</p>';return;}
+ tracks.forEach((track,index)=>{
+  const row=document.createElement('div');row.className='audius-result';
+  const cover=document.createElement('img');cover.className='audius-cover';cover.alt='';cover.loading='lazy';cover.src=audiusArtwork(track)||'icon-192.png';
+  const meta=document.createElement('div');meta.className='audius-meta';
+  const title=document.createElement('strong');title.textContent=track.title||'Canción sin título';
+  const artist=document.createElement('span');artist.textContent=(track.user?.name||'Artista independiente')+(track.duration?' · '+formatDuration(track.duration):'');
+  meta.append(title,artist);
+  const play=document.createElement('button');play.className='primary';play.type='button';play.textContent='▶ Escuchar';play.addEventListener('click',()=>lilaPlayAudiusAt(index));
+  row.append(cover,meta,play);root.append(row);
+ });
+}
+async function lilaLoadLyrics(title,artist){
+ clearInterval(lilaLyricsTimer);lilaLyricLines=[];$('lilaLyrics').textContent='Buscando letras…';
+ try{
+  const url='https://lrclib.net/api/get?track_name='+encodeURIComponent(title)+'&artist_name='+encodeURIComponent(artist);
+  const response=await fetch(url);if(!response.ok)throw new Error('No hay letras');
+  const data=await response.json();
+  if(data.syncedLyrics){
+   lilaLyricLines=data.syncedLyrics.split(/\r?\n/).map(line=>{const m=line.match(/^\[(\d{2}):(\d{2})(?:\.(\d{2,3}))?\](.*)$/);return m?{time:Number(m[1])*60+Number(m[2])+Number('0.'+(m[3]||'0')),text:m[4].trim()}:null;}).filter(x=>x&&x.text);
+   $('lilaLyrics').innerHTML=lilaLyricLines.map((x,i)=>'<div data-line="'+i+'">'+escapeText(x.text)+'</div>').join('');
+  }else if(data.plainLyrics){$('lilaLyrics').textContent=data.plainLyrics;}
+  else throw new Error('Sin letras');
+ }catch(_){$('lilaLyrics').textContent='Lo sentimos, todavía no tenemos la letra de esta canción. 💜';}
+}
+function lilaUpdateLyric(){
+ if(!lilaLyricLines.length)return;
+ let active=-1;for(let i=0;i<lilaLyricLines.length;i++){if(lilaLyricLines[i].time<=audio.currentTime)active=i;else break;}
+ const root=$('lilaLyrics');root.querySelectorAll('[data-line]').forEach((node,i)=>{node.classList.toggle('active',i===active);if(i===active)node.scrollIntoView({block:'center',behavior:'smooth'});});
+}
+$('loadSoundcloud').addEventListener('click',()=>{
+ const raw=$('soundcloudUrl').value.trim();
+ if(!validUrl(raw)||!/(^|\.)soundcloud\.com$/i.test(new URL(raw).hostname.replace(/^www\./,''))){$('soundcloudStatus').textContent='Pega un enlace público válido de SoundCloud.';return;}
+ $('soundcloudFrame').src='https://w.soundcloud.com/player/?url='+encodeURIComponent(raw)+'&auto_play=false&visual=true';
+ $('soundcloudFrame').classList.remove('hidden');$('soundcloudStatus').textContent='Reproductor oficial de SoundCloud cargado. La canción se reproduce dentro de su reproductor.';
+ $('nowTitle').textContent='SoundCloud';$('nowSub').textContent='Reproductor oficial';$('nowCover').src='icon-192.png';
+});
+$('searchSoundcloud').addEventListener('click',()=>{
+ const q=prompt('¿Qué canción o artista quieres buscar en SoundCloud?');
+ if(q&&q.trim())window.open('https://soundcloud.com/search?q='+encodeURIComponent(q.trim()),'_blank','noopener');
+});
+
+</script>
 <script>
 const $=id=>document.getElementById(id);
+
+/* LILA MUSIC: estado y funciones base */
+let wrapped;
+try { wrapped = JSON.parse(localStorage.getItem('lilaWrapped2026') || 'null') || {}; } catch (_) { wrapped = {}; }
+wrapped.seconds = Number(wrapped.seconds) || 0;
+wrapped.plays = Number(wrapped.plays) || 0;
+wrapped.tracks = wrapped.tracks || {};
+wrapped.artists = wrapped.artists || {};
+wrapped.genres = wrapped.genres || {};
+let activeTrack = null, trackCounted = false, lastTick = 0;
+function saveWrapped(){ localStorage.setItem('lilaWrapped2026', JSON.stringify(wrapped)); renderWrapped(); }
+function validUrl(value){ try { const u=new URL(value); return u.protocol==='http:' || u.protocol==='https:'; } catch (_) { return false; } }
+function trackKey(){ return $('trackName').value.trim() || 'Canción sin título'; }
+
 
 const SUPABASE_URL = "https://crmzdxbnlwudcygeogvb.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_1PPST9TzKEStLeDQzMI36Q_p62A_hgs";
