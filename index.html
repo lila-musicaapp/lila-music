@@ -913,18 +913,50 @@ function lilaMove(direction){
  if(lilaShuffle&&direction>0&&lilaQueue.length>1){let n;do{n=Math.floor(Math.random()*lilaQueue.length)}while(n===lilaIndex);lilaPlayAudiusAt(n);return;}
  lilaPlayAudiusAt((lilaIndex+direction+lilaQueue.length)%lilaQueue.length);
 }
+let lilaLyricsRequestId=0;
 async function lilaLoadLyrics(title,artist){
- clearInterval(lilaLyricsTimer);lilaLyricLines=[];$('lilaLyrics').textContent='Buscando letras…';
+ const requestId=++lilaLyricsRequestId;
+ clearInterval(lilaLyricsTimer);lilaLyricLines=[];
+ const root=$('lilaLyrics');root.textContent='Buscando letras…';
+ root.style.whiteSpace='pre-line';
+ const usable=data=>data&&(data.syncedLyrics||data.plainLyrics);
  try{
-  const url='https://lrclib.net/api/get?track_name='+encodeURIComponent(title)+'&artist_name='+encodeURIComponent(artist);
-  const response=await fetch(url);if(!response.ok)throw new Error('No hay letras');
-  const data=await response.json();
+  const params='track_name='+encodeURIComponent(title)+'&artist_name='+encodeURIComponent(artist);
+  let data=null;
+  const exact=await fetch('https://lrclib.net/api/get?'+params);
+  if(exact.ok){const candidate=await exact.json();if(usable(candidate))data=candidate;}
+  if(!data){
+   const search=await fetch('https://lrclib.net/api/search?'+params);
+   if(search.ok){
+    const results=await search.json();
+    if(Array.isArray(results)&&results.length){
+     const normalized=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+     const wantedTitle=normalized(title),wantedArtist=normalized(artist);
+     const ranked=results.filter(usable).sort((a,b)=>{
+      const score=x=>(normalized(x.trackName)===wantedTitle?4:normalized(x.trackName).includes(wantedTitle)||wantedTitle.includes(normalized(x.trackName))?2:0)+(normalized(x.artistName)===wantedArtist?4:normalized(x.artistName).includes(wantedArtist)||wantedArtist.includes(normalized(x.artistName))?2:0)+(x.syncedLyrics?1:0);
+      return score(b)-score(a);
+     });
+     data=ranked[0]||null;
+    }
+   }
+  }
+  if(requestId!==lilaLyricsRequestId)return;
+  if(!data)throw new Error('No hay coincidencias');
   if(data.syncedLyrics){
-   lilaLyricLines=data.syncedLyrics.split(/\r?\n/).map(line=>{const m=line.match(/^\[(\d{2}):(\d{2})(?:\.(\d{2,3}))?\](.*)$/);return m?{time:Number(m[1])*60+Number(m[2])+Number('0.'+(m[3]||'0')),text:m[4].trim()}:null;}).filter(x=>x&&x.text);
-   $('lilaLyrics').innerHTML=lilaLyricLines.map((x,i)=>'<div data-line="'+i+'">'+escapeText(x.text)+'</div>').join('');
-  }else if(data.plainLyrics){$('lilaLyrics').textContent=data.plainLyrics;}
-  else throw new Error('Sin letras');
- }catch(_){$('lilaLyrics').textContent='Lo sentimos, todavía no tenemos la letra de esta canción. 💜';}
+   lilaLyricLines=data.syncedLyrics.split(/\r?\n/).map(line=>{
+    const m=line.match(/^\[(\d{1,2}):(\d{2})(?:[.,](\d{1,3}))?\](.*)$/);
+    return m?{time:Number(m[1])*60+Number(m[2])+Number('0.'+(m[3]||'0').padEnd(3,'0')),text:m[4].trim()}:null;
+   }).filter(x=>x&&x.text);
+   if(lilaLyricLines.length){
+    root.innerHTML=lilaLyricLines.map((x,i)=>'<div data-line="'+i+'">'+escapeText(x.text)+'</div>').join('');
+    lilaUpdateLyric();
+   }else if(data.plainLyrics){root.textContent=data.plainLyrics;}
+   else throw new Error('Letra sin líneas legibles');
+  }else if(data.plainLyrics){root.textContent=data.plainLyrics;}
+  else throw new Error('Sin letra disponible');
+ }catch(error){
+  if(requestId===lilaLyricsRequestId)root.textContent='No encontramos la letra de esta canción. Prueba con otra versión o título. 💜';
+ }
 }
 lilaRenderSaved();lilaSyncMiniButtons();
 function lilaUpdateLyric(){
