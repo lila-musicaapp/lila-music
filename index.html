@@ -195,6 +195,16 @@ main{padding-bottom:125px!important}
 .header-left{display:flex;align-items:center;gap:12px}.profile-menu-toggle{width:42px;height:42px;padding:0;border:1px solid #604879;background:#281f38;font-size:21px}.profile-menu{position:fixed;top:78px;left:16px;width:min(330px,calc(100vw - 32px));z-index:12000;padding:16px;background:#21182e;border:1px solid #604879;border-radius:18px;box-shadow:0 18px 55px #0009}.profile-menu-head{display:flex;align-items:center;gap:12px;padding:4px 4px 14px;margin-bottom:8px;border-bottom:1px solid var(--line)}.profile-menu-head img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #c69af3}.profile-menu-head strong,.profile-menu-head span{display:block}.profile-menu-head span{font-size:12px;color:var(--muted);max-width:205px;overflow:hidden;text-overflow:ellipsis}.profile-menu-item{display:block;width:100%;padding:12px;margin:5px 0;text-align:left;border-radius:11px;background:#302341;color:var(--text);font:inherit;cursor:pointer;border:1px solid transparent}.profile-menu-item:hover{border-color:#a879e8}.premium-menu-item{background:linear-gradient(110deg,#b88bea,#8854c6);color:#20132d;font-weight:800}.profile-modal{position:fixed;inset:0;z-index:13000;background:#08060dcc;display:grid;place-items:center;padding:18px}.profile-modal-card{position:relative;width:min(100%,440px);padding:24px;background:#21182e;border:1px solid #604879;border-radius:20px;box-shadow:0 18px 55px #0009}.profile-modal-card p{line-height:1.55}.profile-modal-card label{display:block;margin:12px 0 7px;font-size:13px}.profile-modal-card input{margin-bottom:4px}.modal-close{position:absolute;right:12px;top:12px;padding:7px 10px;background:#38294b}.profile-menu-item[aria-pressed=true]{border-color:#c69af3;background:#49315f}
 #playlistPanel{border-color:#674b83}#playlistPanel h2{margin-bottom:6px}#createPlaylist{white-space:nowrap}
 @media(max-width:560px){header{gap:8px}.header-left{gap:8px}.brand{font-size:19px}.profile-menu{top:68px;left:10px}}
+
+#queueList .queue-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+#queueList .queue-row img{width:42px;height:42px;border-radius:8px;object-fit:cover}
+#queueList .queue-meta{min-width:0;flex:1}
+#queueList .queue-meta strong,#queueList .queue-meta span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#queueList .queue-meta span{font-size:12px;color:var(--muted)}
+#queueList .queue-row button{padding:7px 9px;font-size:12px}
+#librarySyncStatus[data-state="ok"]{color:#a8e6bd}
+#librarySyncStatus[data-state="error"]{color:#ffb5c2}
+#musicStatsPanel strong{font-size:22px;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -241,6 +251,7 @@ main{padding-bottom:125px!important}
 <div id="audiusResults"></div>
 <div class="panel" id="recentPanel"><h2>🕘 Reproducidas recientemente</h2><div id="recentTracks"><p class="small">Las canciones que escuches aparecerán aquí.</p></div></div>
 <div class="panel" id="playlistPanel"><h2>🎶 Tus playlists</h2><p class="small">Crea tus propias listas y guarda en ellas las canciones que te gustan.</p></div>
+<div class="panel" id="queuePanel"><h2>🎧 Cola de reproducción</h2><p class="small">Organiza las canciones que quieres escuchar a continuación.</p><div class="row"><button type="button" id="queueShuffle">🔀 Mezclar cola</button><button type="button" id="queueClear">Vaciar cola</button></div><div id="queueList"><p class="small">Añade canciones para ver tu cola.</p></div></div>
 </div>
 
 
@@ -293,12 +304,14 @@ main{padding-bottom:125px!important}
 <section id="library" class="tabpage hidden">
 <div class="panel"><h2>Mi biblioteca 💜</h2><p class="small">Guarda tus enlaces favoritos en este dispositivo. No se sincronizan automáticamente entre tu celular y laptop.</p>
 <div class="row"><input id="favName" placeholder="Nombre de la canción o video"><input id="favUrl" placeholder="Enlace"><button class="primary" id="addFav">Guardar</button></div>
-<div id="favorites"></div><h3 style="margin-top:18px">🎶 Mis playlists</h3><p class="small">Crea tus propias listas y añade las canciones que quieras.</p><div class="row"><input id="newPlaylistName" type="text" placeholder="Nombre de tu playlist"><button class="primary" id="createPlaylist" type="button">＋ Crear playlist</button></div><div class="row" style="margin-top:10px"><select id="playlistTarget" aria-label="Seleccionar playlist"><option value="">Selecciona una playlist</option></select><button id="addCurrentToPlaylist" type="button">Añadir canción actual</button></div><div id="playlistsList" style="margin-top:12px"></div><h3 style="margin-top:18px">🎵 Mi música guardada</h3><p class="small">Tus canciones guardadas quedan en este dispositivo.</p><div id="audiusSaved"></div>
+<div id="favorites"></div><h3 style="margin-top:18px">🎶 Mis playlists</h3><p class="small">Crea tus propias listas y añade las canciones que quieras.</p><div class="row"><input id="newPlaylistName" type="text" placeholder="Nombre de tu playlist"><button class="primary" id="createPlaylist" type="button">＋ Crear playlist</button></div><div class="row" style="margin-top:10px"><select id="playlistTarget" aria-label="Seleccionar playlist"><option value="">Selecciona una playlist</option></select><button id="addCurrentToPlaylist" type="button">Añadir canción actual</button></div><div id="playlistsList" style="margin-top:12px"></div><div class="panel" id="librarySyncPanel"><h3>☁️ Biblioteca sincronizada</h3><p class="small" id="librarySyncStatus">Inicia sesión para sincronizar tu música entre dispositivos.</p><button type="button" id="syncLibraryNow">⟳ Sincronizar ahora</button></div>
+<h3 style="margin-top:18px">🎵 Mi música guardada</h3><p class="small">Tus canciones guardadas quedan en este dispositivo.</p><div id="audiusSaved"></div>
 </div>
 </section>
 
 <section id="wrapped" class="tabpage hidden">
- <div class="panel">
+ <div class="panel" id="musicStatsPanel"><h2>📊 Estadísticas musicales</h2><div class="grid"><div class="tile"><h3>⏱ Tiempo escuchado</h3><strong id="statsMinutes">0 min</strong></div><div class="tile"><h3>▶ Reproducciones</h3><strong id="statsPlays">0</strong></div><div class="tile"><h3>🎤 Artista favorito</h3><strong id="statsArtist">Aún sin datos</strong></div><div class="tile"><h3>🎵 Canción favorita</h3><strong id="statsSong">Aún sin datos</strong></div></div></div>
+<div class="panel">
   <h2>✨ Lila Wrapped 2026</h2>
   <p class="small">Tu resumen musical personal. Lila registra lo que reproduces desde que esta versión esté instalada, en este dispositivo.</p>
   <div class="grid">
@@ -373,7 +386,7 @@ wrapped.tracks = wrapped.tracks || {};
 wrapped.artists = wrapped.artists || {};
 wrapped.genres = wrapped.genres || {};
 let activeTrack = null, trackCounted = false, lastTick = 0;
-function saveWrapped(){ if(!lilaPrivateSession)localStorage.setItem('lilaWrapped2026', JSON.stringify(wrapped)); renderWrapped(); }
+function saveWrapped(){ if(!lilaPrivateSession)localStorage.setItem('lilaWrapped2026', JSON.stringify(wrapped)); renderWrapped();lilaQueueCloudSync(); }
 function validUrl(value){ try { const u=new URL(value); return u.protocol==='http:' || u.protocol==='https:'; } catch (_) { return false; } }
 function trackKey(){ return $('trackName').value.trim() || 'Canción sin título'; }
 
@@ -447,10 +460,11 @@ $("signOutBtn").addEventListener("click",async ()=>{
   const {error}=await supabaseClient.auth.signOut();
   if(error) alert("No se pudo cerrar sesión: "+error.message);
 });
-supabaseClient.auth.onAuthStateChange((_event,session)=>enterApp(session));
+supabaseClient.auth.onAuthStateChange((_event,session)=>{enterApp(session);lilaLoadCloudLibrary(session&&session.user?session.user:null);});
 supabaseClient.auth.getSession().then(({data,error})=>{
   if(error) authMessage(error.message,true);
   enterApp(data.session);
+  if(data.session&&data.session.user)lilaLoadCloudLibrary(data.session.user);
 });
 
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tabpage').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));}));
@@ -604,6 +618,10 @@ audio.addEventListener('ended',()=>{lastTick=0;trackCounted=false;});
 
 function renderWrapped(){
   let mins=Math.floor(wrapped.seconds/60);
+  $('statsMinutes').textContent=mins+' min';$('statsPlays').textContent=wrapped.plays;
+  const ta=Object.entries(wrapped.artists||{}).sort((a,b)=>b[1]-a[1])[0];
+  const ts=Object.entries(wrapped.tracks||{}).sort((a,b)=>b[1]-a[1])[0];
+  $('statsArtist').textContent=ta?ta[0]:'Aún sin datos';$('statsSong').textContent=ts?ts[0]:'Aún sin datos';
   $('wMinutes').textContent=mins+' min';
   $('wPlays').textContent=wrapped.plays;
   let artists=Object.entries(wrapped.artists||{}).sort((a,b)=>b[1]-a[1]);
@@ -685,14 +703,63 @@ $('privateSessionBtn').addEventListener('click',()=>{lilaPrivateSession=!lilaPri
 function lilaCurrentUser(){try{const u=window.supabaseClient?.auth?.getUser?.();if(u&&typeof u.then==='function')u.then(({data})=>{window.lilaCurrentUserEmail=data?.user?.email||'';lilaApplyProfile();});}catch(_){}}
 lilaApplyProfile();lilaRenderPrivateSession();lilaCurrentUser();
 
+
+let lilaSyncUserId=null,lilaSyncTimer=null;
+function lilaSyncStatus(message,state=''){const el=$('librarySyncStatus');if(el){el.textContent=message;el.dataset.state=state;}}
+function lilaSnapshot(){return {saved:lilaSavedTracks,playlists:lilaPlaylists,recent:lilaRecentTracks,wrapped};}
+async function lilaSyncLibrary(){
+ if(!lilaSyncUserId){lilaSyncStatus('Inicia sesión para sincronizar tu biblioteca.');return;}
+ lilaSyncStatus('Sincronizando biblioteca…');
+ const {error}=await supabaseClient.from('lila_user_library').upsert({user_id:lilaSyncUserId,library:lilaSnapshot(),updated_at:new Date().toISOString()},{onConflict:'user_id'});
+ if(error){lilaSyncStatus('No se pudo sincronizar. Falta configurar la tabla de Supabase; tus datos locales siguen guardados.','error');return;}
+ lilaSyncStatus('Biblioteca sincronizada con tu cuenta. 💜','ok');
+}
+function lilaQueueCloudSync(){if(!lilaSyncUserId)return;clearTimeout(lilaSyncTimer);lilaSyncTimer=setTimeout(lilaSyncLibrary,1000);}
+async function lilaLoadCloudLibrary(user){
+ if(!user){lilaSyncUserId=null;lilaSyncStatus('Inicia sesión para sincronizar tu biblioteca.');return;}
+ lilaSyncUserId=user.id;lilaSyncStatus('Cargando biblioteca…');
+ const {data,error}=await supabaseClient.from('lila_user_library').select('library').eq('user_id',user.id).maybeSingle();
+ if(error){lilaSyncStatus('Falta configurar la tabla de sincronización en Supabase. Los datos siguen en este dispositivo.','error');return;}
+ if(data&&data.library){
+  const c=data.library;
+  if(Array.isArray(c.saved))lilaSavedTracks=c.saved;
+  if(Array.isArray(c.playlists))lilaPlaylists=c.playlists;
+  if(Array.isArray(c.recent))lilaRecentTracks=c.recent;
+  if(c.wrapped)wrapped=c.wrapped;
+  try{localStorage.setItem('lilaSavedTracks',JSON.stringify(lilaSavedTracks));localStorage.setItem('lilaPlaylists',JSON.stringify(lilaPlaylists));localStorage.setItem('lilaRecentlyPlayed',JSON.stringify(lilaRecentTracks));localStorage.setItem('lilaWrapped2026',JSON.stringify(wrapped));}catch(_){}
+  lilaRenderSaved();lilaRenderPlaylists();lilaRenderRecent();renderWrapped();
+ }
+ await lilaSyncLibrary();
+}
+$('syncLibraryNow').addEventListener('click',lilaSyncLibrary);
+
 /* Cola, reproductor ampliado, letras sincronizadas y SoundCloud */
 let lilaQueue=[], lilaIndex=-1, lilaShuffle=false, lilaRepeat=false, lilaLyricLines=[], lilaLyricsTimer=0, lilaSource='audio', lilaSoundcloudWidget=null, lilaSoundcloudReady=false;
 try{lilaQueue=JSON.parse(localStorage.getItem('lilaAudiusQueue')||'[]');}catch(_){lilaQueue=[];}
-function lilaPersistQueue(){try{localStorage.setItem('lilaAudiusQueue',JSON.stringify(lilaQueue));}catch(_){}} 
+
+function lilaRenderQueue(){
+ const root=$('queueList'); if(!root)return; root.innerHTML='';
+ if(!lilaQueue.length){root.innerHTML='<p class="small">Añade canciones desde los resultados para ver tu cola.</p>';return;}
+ lilaQueue.forEach((track,i)=>{
+  const row=document.createElement('div');row.className='queue-row';
+  const img=document.createElement('img');img.src=lilaTrackCover(track);img.alt='';
+  const meta=document.createElement('div');meta.className='queue-meta';
+  const title=document.createElement('strong');title.textContent=(i===lilaIndex?'▶ ':'')+(track.title||'Canción');
+  const artist=document.createElement('span');artist.textContent=lilaTrackArtist(track);
+  meta.append(title,artist);
+  const play=document.createElement('button');play.textContent='▶';play.onclick=()=>lilaPlayAudiusAt(i);
+  const remove=document.createElement('button');remove.textContent='✕';remove.onclick=()=>{lilaQueue.splice(i,1);if(i<lilaIndex)lilaIndex--;else if(i===lilaIndex)lilaIndex=-1;lilaPersistQueue();};
+  row.append(img,meta,play,remove);root.append(row);
+ });
+}
+$('queueClear').addEventListener('click',()=>{lilaQueue=[];lilaIndex=-1;lilaPersistQueue();});
+$('queueShuffle').addEventListener('click',()=>{if(lilaQueue.length<2)return;const current=lilaIndex>=0?lilaQueue.splice(lilaIndex,1)[0]:null;for(let i=lilaQueue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[lilaQueue[i],lilaQueue[j]]=[lilaQueue[j],lilaQueue[i]];}if(current){lilaQueue.unshift(current);lilaIndex=0;}lilaPersistQueue();});
+
+function lilaPersistQueue(){try{localStorage.setItem('lilaAudiusQueue',JSON.stringify(lilaQueue));}catch(_){}lilaRenderQueue();} 
 
 let lilaRecentTracks=[];try{lilaRecentTracks=JSON.parse(localStorage.getItem("lilaRecentlyPlayed")||"[]");}catch(_){lilaRecentTracks=[];}
 let lilaPlaylists=[];try{lilaPlaylists=JSON.parse(localStorage.getItem("lilaPlaylists")||"[]");}catch(_){lilaPlaylists=[];}
-function lilaSaveRecent(){try{localStorage.setItem("lilaRecentlyPlayed",JSON.stringify(lilaRecentTracks));}catch(_){}}
+function lilaSaveRecent(){try{localStorage.setItem("lilaRecentlyPlayed",JSON.stringify(lilaRecentTracks));}catch(_){}lilaQueueCloudSync();}
 function lilaRecordRecent(track){
  if(!track||lilaPrivateSession)return;
  const provider=track.provider||"audius";
@@ -714,7 +781,7 @@ function lilaRenderRecent(){
   row.append(img,meta,play);root.append(row);
  });
 }
-function lilaSavePlaylists(){try{localStorage.setItem("lilaPlaylists",JSON.stringify(lilaPlaylists));}catch(_){}}
+function lilaSavePlaylists(){try{localStorage.setItem("lilaPlaylists",JSON.stringify(lilaPlaylists));}catch(_){}lilaQueueCloudSync();}
 function lilaRenderPlaylists(){
  const select=$("playlistTarget"),root=$("playlistsList");if(!select||!root)return;
  const previous=select.value;select.innerHTML='<option value="">Selecciona una playlist</option>';
@@ -762,7 +829,7 @@ $("lilaAddToPlaylist").addEventListener("click",()=>{
  const track=lilaQueue[lilaIndex];if(!track){alert("Primero selecciona una canción de Audius o Jamendo.");return;}
  lilaAddTrackToSelectedPlaylist(track);
 });
-lilaRenderRecent();lilaRenderPlaylists();
+lilaRenderRecent();lilaRenderPlaylists();lilaRenderQueue();
 
 let lilaSavedTracks=[];try{lilaSavedTracks=JSON.parse(localStorage.getItem('lilaSavedTracks')||'[]');}catch(_){lilaSavedTracks=[];}
 function lilaRenderSaved(){
@@ -773,7 +840,7 @@ function lilaRenderSaved(){
   const name=document.createElement("span");name.textContent=(track.title||"Canción")+" · "+lilaTrackArtist(track);
   const actions=document.createElement("div");const play=document.createElement("button");play.textContent="▶ Escuchar";
   play.onclick=()=>{lilaQueue=[track];lilaIndex=0;lilaPersistQueue();lilaPlayAudiusAt(0);document.querySelector('[data-tab="music"]').click();};
-  const remove=document.createElement("button");remove.textContent="Quitar";remove.onclick=()=>{lilaSavedTracks.splice(i,1);localStorage.setItem("lilaSavedTracks",JSON.stringify(lilaSavedTracks));lilaRenderSaved();};
+  const remove=document.createElement("button");remove.textContent="Quitar";remove.onclick=()=>{lilaSavedTracks.splice(i,1);localStorage.setItem("lilaSavedTracks",JSON.stringify(lilaSavedTracks));lilaRenderSaved();lilaQueueCloudSync();};
   actions.append(play,remove);row.append(name,actions);root.append(row);
  });
 }
@@ -823,7 +890,7 @@ function lilaPlayAudiusAt(index){
  $("nowCover").src=lilaTrackCover(track);$("nowTitle").textContent=title;$("nowSub").textContent=artist;
  lilaSyncPlayerInfo();
  $("lilaSaveTrack").textContent=lilaSavedTracks.some(x=>(x.provider||"audius")===(track.provider||"audius")&&String(x.id)===String(track.id))?"♥ Guardada":"♡ Guardar en mi biblioteca";
- lilaLoadLyrics(title,artist);
+ lilaLoadLyrics(title,artist);lilaRenderQueue();
  audio.play().then(()=>$("audioStatus").textContent="Reproduciendo en Lila Music.").catch(()=>$("audioStatus").textContent="No se pudo reproducir esta pista.");
 }
 function lilaMove(direction){
