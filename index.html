@@ -484,12 +484,6 @@ $("googleLogin").addEventListener("click",async ()=>{
   });
   if(error) authMessage(error.message,true);
 });
-$("newsBtn").addEventListener("click",()=>{$("newsModal").classList.remove("hidden");});
-document.querySelectorAll("#newsModal [data-close-modal]").forEach(b=>b.addEventListener("click",()=>b.closest(".profile-modal").classList.add("hidden")));
-$("appVolume").addEventListener("input",()=>{const value=Number($("appVolume").value);audio.volume=value;$("volumeValue").textContent=Math.round(value*100)+"%";localStorage.setItem("lilaAppVolume",String(value));});
-const savedVolume=Number(localStorage.getItem("lilaAppVolume"));
-if(Number.isFinite(savedVolume)&&savedVolume>=0&&savedVolume<=1){audio.volume=savedVolume;$("appVolume").value=String(savedVolume);$("volumeValue").textContent=Math.round(savedVolume*100)+"%";}
-$("connectDeviceBtn").addEventListener("click",async()=>{try{if(audio.remote&&typeof audio.remote.prompt==="function"){await audio.remote.prompt();}else{alert("Tu navegador no ofrece conexión de dispositivos desde esta app. Para enviar el sonido a otro dispositivo, usa el selector de salida de audio de Windows o conecta tus audífonos/parlante Bluetooth desde Configuración.");}}catch(error){if(error&&error.name!=="NotAllowedError")alert("No se pudo abrir la conexión. Comprueba que el dispositivo esté disponible y que tu navegador sea compatible.");}});
 $("signOutBtn").addEventListener("click",async ()=>{
   const {error}=await supabaseClient.auth.signOut();
   if(error) alert("No se pudo cerrar sesión: "+error.message);
@@ -503,6 +497,13 @@ supabaseClient.auth.getSession().then(({data,error})=>{
 
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tabpage').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));}));
 const audio=$('player'); let repeat=false,speedIndex=0,timer=null; const speeds=[1,1.25,1.5,0.75];
+$("newsBtn").addEventListener("click",()=>{$("newsModal").classList.remove("hidden");});
+document.querySelectorAll("#newsModal [data-close-modal]").forEach(b=>b.addEventListener("click",()=>b.closest(".profile-modal").classList.add("hidden")));
+$("appVolume").addEventListener("input",()=>{const value=Number($("appVolume").value);audio.volume=value;$("volumeValue").textContent=Math.round(value*100)+"%";localStorage.setItem("lilaAppVolume",String(value));});
+const savedVolume=Number(localStorage.getItem("lilaAppVolume"));
+if(Number.isFinite(savedVolume)&&savedVolume>=0&&savedVolume<=1){audio.volume=savedVolume;$("appVolume").value=String(savedVolume);$("volumeValue").textContent=Math.round(savedVolume*100)+"%";}
+$("connectDeviceBtn").addEventListener("click",async()=>{try{if(audio.remote&&typeof audio.remote.prompt==="function"){await audio.remote.prompt();}else{alert("Tu navegador no ofrece conexión de dispositivos desde esta app. Para enviar el sonido a otro dispositivo, usa el selector de salida de audio de Windows o conecta tus audífonos/parlante Bluetooth desde Configuración.");}}catch(error){if(error&&error.name!=="NotAllowedError")alert("No se pudo abrir la conexión. Comprueba que el dispositivo esté disponible y que tu navegador sea compatible.");}});
+
 audio.addEventListener("play",()=>{
   $("miniToggle").textContent="Ⅱ";
 });
