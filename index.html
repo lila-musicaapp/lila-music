@@ -110,6 +110,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
   .mini-controls{width:38%;gap:5px}
 }
 \n
+.news-button{position:relative!important;width:42px;height:42px;padding:0!important;border-radius:50%!important;font-size:25px!important;color:#f3d8ff!important;background:#382548!important}.news-dot{position:absolute;width:8px;height:8px;border-radius:50%;background:#ff8fc8;right:7px;top:6px}.volume-control{display:flex;align-items:center;gap:8px;min-width:150px;color:#e8d8f7;font-size:12px}.volume-control input{width:100px;accent-color:#c69af3}.volume-control #volumeValue{min-width:34px}@media(max-width:760px){.volume-control{order:4;width:100%;justify-content:center}.volume-control input{width:min(55vw,220px)}.news-button{width:38px;height:38px}}
 /* Reproductor ampliado */
 #lilaFullPlayer{position:fixed;inset:0;z-index:9999;background:radial-gradient(ellipse at top,#39244f,#100d18 65%);display:none;overflow:auto;padding:22px}
 #lilaFullPlayer.open{display:flex;flex-direction:column}
@@ -255,10 +256,11 @@ main{padding-bottom:125px!important}
   </div>
 </section>
 <div id="appShell" class="hidden">
-<header><div class="header-left"><button type="button" id="profileMenuToggle" class="profile-menu-toggle" aria-label="Abrir menú de cuenta">☰</button><div class="brand"><img class="logo" src="lila-music-logo.png" alt="Lila Music"><span>Lila Music</span></div></div><div class="header-actions"><span class="pill">Tu música, tu espacio 💜</span><button type="button" id="signOutBtn" class="signout-btn">Salir</button></div></header>
+<header><div class="header-left"><button type="button" id="profileMenuToggle" class="profile-menu-toggle" aria-label="Abrir menú de cuenta">☰</button><div class="brand"><img class="logo" src="lila-music-logo.png" alt="Lila Music"><span>Lila Music</span></div></div><div class="header-actions"><button type="button" id="newsBtn" class="news-button" aria-label="Últimas novedades" title="Últimas novedades">♡<span class="news-dot"></span></button><span class="pill">Tu música, tu espacio 💜</span><button type="button" id="signOutBtn" class="signout-btn">Salir</button></div></header>
 <aside id="profileMenu" class="profile-menu hidden" aria-label="Menú de cuenta"><div class="profile-menu-head"><img id="profileAvatar" src="lila-music-logo.png" alt="Foto de perfil"><div><strong id="profileDisplayName">Mi perfil</strong><span id="profileEmail">Cuenta Lila Music</span></div></div><label class="profile-menu-item" for="profilePhotoInput">📷 Cambiar foto de perfil</label><input id="profilePhotoInput" type="file" accept="image/*" class="hidden"><button type="button" class="profile-menu-item" id="accountProfilesBtn">👤 Cuenta y perfiles</button><button type="button" class="profile-menu-item" id="helpBtn">❔ Ayuda</button><button type="button" class="profile-menu-item" id="privateSessionBtn" aria-pressed="false">🕶️ Sesión privada: desactivada</button><button type="button" class="profile-menu-item premium-menu-item" id="premiumBtn">💜 Cámbiate a Premium</button></aside>
 <div id="profileModal" class="profile-modal hidden" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle"><div class="profile-modal-card"><button type="button" class="modal-close" data-close-modal>✕</button><h2 id="profileModalTitle">Cuenta y perfiles</h2><p class="small">Personaliza el nombre que aparece en este dispositivo.</p><label for="profileNameInput">Nombre de perfil</label><input id="profileNameInput" type="text" maxlength="35" placeholder="¿Cómo quieres que te llamemos?"><div class="row" style="margin-top:12px"><button type="button" class="primary" id="saveProfileName">Guardar perfil</button><button type="button" data-close-modal>Cerrar</button></div><p class="small" id="profileModalNote">La foto y el nombre se guardan en este navegador.</p></div></div>
-<div id="helpModal" class="profile-modal hidden" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle"><div class="profile-modal-card"><button type="button" class="modal-close" data-close-modal>✕</button><h2 id="helpModalTitle">Ayuda de Lila Music 💜</h2><p>Busca una canción o artista en la pestaña Música. Pulsa ▶ para escucharla y usa «＋ Lista» para añadirla a una playlist.</p><p>En «Tus playlists» puedes crear listas, reproducirlas y quitar canciones. «Reproducidas recientemente» guarda las últimas canciones de este dispositivo.</p><p class="small">La disponibilidad y reproducción dependen de cada fuente musical y de tu navegador.</p><button type="button" class="primary" data-close-modal>Cerrar</button></div></div>
+<div id="newsModal" class="profile-modal hidden" role="dialog" aria-modal="true" aria-labelledby="newsModalTitle"><div class="profile-modal-card"><button type="button" class="modal-close" data-close-modal>✕</button><h2 id="newsModalTitle">💜 Novedades de Lila Music</h2><p>Estas son las funciones que estamos estrenando:</p><ul><li>🎚️ Control de volumen dentro de Lila Music.</li><li>📡 Opción para conectar con dispositivos compatibles.</li><li>🎤 Letras, cola de reproducción y biblioteca sincronizada.</li></ul><p class="small">Seguiremos mejorando Lila Music. Algunas funciones dependen del navegador y de la fuente musical.</p><button type="button" class="primary" data-close-modal>¡Genial!</button></div></div>
+ <div id="helpModal" class="profile-modal hidden" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle"><div class="profile-modal-card"><button type="button" class="modal-close" data-close-modal>✕</button><h2 id="helpModalTitle">Ayuda de Lila Music 💜</h2><p>Busca una canción o artista en la pestaña Música. Pulsa ▶ para escucharla y usa «＋ Lista» para añadirla a una playlist.</p><p>En «Tus playlists» puedes crear listas, reproducirlas y quitar canciones. «Reproducidas recientemente» guarda las últimas canciones de este dispositivo.</p><p class="small">La disponibilidad y reproducción dependen de cada fuente musical y de tu navegador.</p><button type="button" class="primary" data-close-modal>Cerrar</button></div></div>
 <div id="premiumModal" class="profile-modal hidden" role="dialog" aria-modal="true" aria-labelledby="premiumModalTitle"><div class="profile-modal-card"><button type="button" class="modal-close" data-close-modal>✕</button><h2 id="premiumModalTitle">Lila Music Premium 💜</h2><p>Actualmente Lila Music es gratis. La opción Premium todavía está en preparación y no hay pagos ni suscripciones habilitados.</p><p class="small">Cuando esté disponible, mostraremos aquí sus beneficios y precio antes de activar cualquier pago.</p><button type="button" class="primary" data-close-modal>Entendido</button></div></div>
 <main>
 <section class="hero"><h1>Hola, bienvenida 💜</h1><p>Tu espacio musical en tonos lila: escucha audio desde enlaces directos y disfruta videoclips con el reproductor oficial de YouTube. Gratis y ligera, con música disponible según las fuentes enlazadas.</p></section>
@@ -267,8 +269,8 @@ main{padding-bottom:125px!important}
 </nav>
 <section id="music" class="tabpage">
 <div class="panel">
-<h2>🔎 Buscar música en Lila Music</h2>
-<p class="small">Encuentra canciones y escucha tus favoritas sin salir de Lila Music. 💜</p>
+<h2>¿Qué quieres reproducir? 🎧</h2>
+<p class="small">Busca una canción, artista o género y deja que suene tu música favorita. 💜</p>
 <div class="row"><input id="audiusQuery" type="search" placeholder="Escribe una canción, artista o género..." aria-label="Buscar canciones"><button class="primary" id="audiusSearch">Buscar</button><button id="lilaQuickShuffle" type="button" disabled>🔀 Sorpréndeme</button></div>
 <p id="audiusStatus" class="small" role="status">Escribe una canción o artista para comenzar.</p>
 <div id="audiusResults"></div>
@@ -373,8 +375,10 @@ main{padding-bottom:125px!important}
     <button id="miniNext" type="button" title="Siguiente">⏭</button>
     <button id="miniRepeat" type="button" title="Repetir">🔁</button>
     <button id="miniLyricsBtn" type="button" title="Ver letras" aria-label="Ver letras">🎤</button>
+     <button id="connectDeviceBtn" type="button" title="Conectar dispositivo" aria-label="Conectar dispositivo">📡</button>
     <input id="miniProgress" type="range" min="0" max="100" value="0" aria-label="Progreso de reproducción">
   </div>
+  <div class="volume-control" title="Volumen de Lila Music"><span>🔊</span><input id="appVolume" type="range" min="0" max="1" step="0.01" value="1" aria-label="Volumen de la música"><span id="volumeValue">100%</span></div>
   <button id="installBtn" class="primary hidden">Instalar app</button>
 </div>
 
@@ -480,6 +484,12 @@ $("googleLogin").addEventListener("click",async ()=>{
   });
   if(error) authMessage(error.message,true);
 });
+$("newsBtn").addEventListener("click",()=>{$("newsModal").classList.remove("hidden");});
+document.querySelectorAll("#newsModal [data-close-modal]").forEach(b=>b.addEventListener("click",()=>b.closest(".profile-modal").classList.add("hidden")));
+$("appVolume").addEventListener("input",()=>{const value=Number($("appVolume").value);audio.volume=value;$("volumeValue").textContent=Math.round(value*100)+"%";localStorage.setItem("lilaAppVolume",String(value));});
+const savedVolume=Number(localStorage.getItem("lilaAppVolume"));
+if(Number.isFinite(savedVolume)&&savedVolume>=0&&savedVolume<=1){audio.volume=savedVolume;$("appVolume").value=String(savedVolume);$("volumeValue").textContent=Math.round(savedVolume*100)+"%";}
+$("connectDeviceBtn").addEventListener("click",async()=>{try{if(audio.remote&&typeof audio.remote.prompt==="function"){await audio.remote.prompt();}else{alert("Tu navegador no ofrece conexión de dispositivos desde esta app. Para enviar el sonido a otro dispositivo, usa el selector de salida de audio de Windows o conecta tus audífonos/parlante Bluetooth desde Configuración.");}}catch(error){if(error&&error.name!=="NotAllowedError")alert("No se pudo abrir la conexión. Comprueba que el dispositivo esté disponible y que tu navegador sea compatible.");}});
 $("signOutBtn").addEventListener("click",async ()=>{
   const {error}=await supabaseClient.auth.signOut();
   if(error) alert("No se pudo cerrar sesión: "+error.message);
