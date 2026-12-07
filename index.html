@@ -190,6 +190,11 @@ main{padding-bottom:125px!important}
 .playlist-card h3{margin:0 0 8px}
 .playlist-song{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--line)}
 #playlistTarget{max-width:100%;flex:1;min-width:180px}
+
+/* Menú lateral de cuenta y perfiles */
+.header-left{display:flex;align-items:center;gap:12px}.profile-menu-toggle{width:42px;height:42px;padding:0;border:1px solid #604879;background:#281f38;font-size:21px}.profile-menu{position:fixed;top:78px;left:16px;width:min(330px,calc(100vw - 32px));z-index:12000;padding:16px;background:#21182e;border:1px solid #604879;border-radius:18px;box-shadow:0 18px 55px #0009}.profile-menu-head{display:flex;align-items:center;gap:12px;padding:4px 4px 14px;margin-bottom:8px;border-bottom:1px solid var(--line)}.profile-menu-head img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #c69af3}.profile-menu-head strong,.profile-menu-head span{display:block}.profile-menu-head span{font-size:12px;color:var(--muted);max-width:205px;overflow:hidden;text-overflow:ellipsis}.profile-menu-item{display:block;width:100%;padding:12px;margin:5px 0;text-align:left;border-radius:11px;background:#302341;color:var(--text);font:inherit;cursor:pointer;border:1px solid transparent}.profile-menu-item:hover{border-color:#a879e8}.premium-menu-item{background:linear-gradient(110deg,#b88bea,#8854c6);color:#20132d;font-weight:800}.profile-modal{position:fixed;inset:0;z-index:13000;background:#08060dcc;display:grid;place-items:center;padding:18px}.profile-modal-card{position:relative;width:min(100%,440px);padding:24px;background:#21182e;border:1px solid #604879;border-radius:20px;box-shadow:0 18px 55px #0009}.profile-modal-card p{line-height:1.55}.profile-modal-card label{display:block;margin:12px 0 7px;font-size:13px}.profile-modal-card input{margin-bottom:4px}.modal-close{position:absolute;right:12px;top:12px;padding:7px 10px;background:#38294b}.profile-menu-item[aria-pressed=true]{border-color:#c69af3;background:#49315f}
+#playlistPanel{border-color:#674b83}#playlistPanel h2{margin-bottom:6px}#createPlaylist{white-space:nowrap}
+@media(max-width:560px){header{gap:8px}.header-left{gap:8px}.brand{font-size:19px}.profile-menu{top:68px;left:10px}}
 </style>
 </head>
 <body>
@@ -217,7 +222,11 @@ main{padding-bottom:125px!important}
   </div>
 </section>
 <div id="appShell" class="hidden">
-<header><div class="brand"><img class="logo" src="lila-music-logo.png" alt="Lila Music"><span>Lila Music</span></div><div class="header-actions"><span class="pill">Tu música, tu espacio 💜</span><button type="button" id="signOutBtn" class="signout-btn">Salir</button></div></header>
+<header><div class="header-left"><button type="button" id="profileMenuToggle" class="profile-menu-toggle" aria-label="Abrir menú de cuenta">☰</button><div class="brand"><img class="logo" src="lila-music-logo.png" alt="Lila Music"><span>Lila Music</span></div></div><div class="header-actions"><span class="pill">Tu música, tu espacio 💜</span><button type="button" id="signOutBtn" class="signout-btn">Salir</button></div></header>
+<aside id="profileMenu" class="profile-menu hidden" aria-label="Menú de cuenta"><div class="profile-menu-head"><img id="profileAvatar" src="lila-music-logo.png" alt="Foto de perfil"><div><strong id="profileDisplayName">Mi perfil</strong><span id="profileEmail">Cuenta Lila Music</span></div></div><label class="profile-menu-item" for="profilePhotoInput">📷 Cambiar foto de perfil</label><input id="profilePhotoInput" type="file" accept="image/*" class="hidden"><button type="button" class="profile-menu-item" id="accountProfilesBtn">👤 Cuenta y perfiles</button><button type="button" class="profile-menu-item" id="helpBtn">❔ Ayuda</button><button type="button" class="profile-menu-item" id="privateSessionBtn" aria-pressed="false">🕶️ Sesión privada: desactivada</button><button type="button" class="profile-menu-item premium-menu-item" id="premiumBtn">💜 Cámbiate a Premium</button></aside>
+<div id="profileModal" class="profile-modal hidden" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle"><div class="profile-modal-card"><button type="button" class="modal-close" data-close-modal>✕</button><h2 id="profileModalTitle">Cuenta y perfiles</h2><p class="small">Personaliza el nombre que aparece en este dispositivo.</p><label for="profileNameInput">Nombre de perfil</label><input id="profileNameInput" type="text" maxlength="35" placeholder="¿Cómo quieres que te llamemos?"><div class="row" style="margin-top:12px"><button type="button" class="primary" id="saveProfileName">Guardar perfil</button><button type="button" data-close-modal>Cerrar</button></div><p class="small" id="profileModalNote">La foto y el nombre se guardan en este navegador.</p></div></div>
+<div id="helpModal" class="profile-modal hidden" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle"><div class="profile-modal-card"><button type="button" class="modal-close" data-close-modal>✕</button><h2 id="helpModalTitle">Ayuda de Lila Music 💜</h2><p>Busca una canción o artista en la pestaña Música. Pulsa ▶ para escucharla y usa «＋ Lista» para añadirla a una playlist.</p><p>En «Tus playlists» puedes crear listas, reproducirlas y quitar canciones. «Reproducidas recientemente» guarda las últimas canciones de este dispositivo.</p><p class="small">La disponibilidad y reproducción dependen de cada fuente musical y de tu navegador.</p><button type="button" class="primary" data-close-modal>Cerrar</button></div></div>
+<div id="premiumModal" class="profile-modal hidden" role="dialog" aria-modal="true" aria-labelledby="premiumModalTitle"><div class="profile-modal-card"><button type="button" class="modal-close" data-close-modal>✕</button><h2 id="premiumModalTitle">Lila Music Premium 💜</h2><p>Actualmente Lila Music es gratis. La opción Premium todavía está en preparación y no hay pagos ni suscripciones habilitados.</p><p class="small">Cuando esté disponible, mostraremos aquí sus beneficios y precio antes de activar cualquier pago.</p><button type="button" class="primary" data-close-modal>Entendido</button></div></div>
 <main>
 <section class="hero"><h1>Hola, bienvenida 💜</h1><p>Tu espacio musical en tonos lila: escucha audio desde enlaces directos y disfruta videoclips con el reproductor oficial de YouTube. Gratis y ligera, con música disponible según las fuentes enlazadas.</p></section>
 <nav class="tabs" aria-label="Secciones">
@@ -231,6 +240,7 @@ main{padding-bottom:125px!important}
 <p id="audiusStatus" class="small" role="status">Escribe una canción o artista para comenzar.</p>
 <div id="audiusResults"></div>
 <div class="panel" id="recentPanel"><h2>🕘 Reproducidas recientemente</h2><div id="recentTracks"><p class="small">Las canciones que escuches aparecerán aquí.</p></div></div>
+<div class="panel" id="playlistPanel"><h2>🎶 Tus playlists</h2><p class="small">Crea tus propias listas y guarda en ellas las canciones que te gustan.</p></div>
 </div>
 
 
@@ -242,7 +252,7 @@ main{padding-bottom:125px!important}
 <div class="row"><button id="repeatBtn">🔁 Repetir: no</button><button id="speedBtn">Velocidad: 1×</button><button id="timerBtn">⏲ Temporizador</button></div>
 <p class="small" id="audioStatus">La reproducción en segundo plano depende del navegador, del sistema y de la fuente de audio.</p>
 </div>
-<div class="panel lila-listen-heading"><h2>🎧 Escuchar música en Lila Music</h2><p class="small">Más formas de encontrar y disfrutar tus canciones.</p></div>
+
 <div class="panel" id="soundcloudPanel">
 <h2>🎵 Escuchar desde un enlace</h2>
 <p class="small">Pega el enlace público de una canción o lista para escucharla aquí.</p>
@@ -363,7 +373,7 @@ wrapped.tracks = wrapped.tracks || {};
 wrapped.artists = wrapped.artists || {};
 wrapped.genres = wrapped.genres || {};
 let activeTrack = null, trackCounted = false, lastTick = 0;
-function saveWrapped(){ localStorage.setItem('lilaWrapped2026', JSON.stringify(wrapped)); renderWrapped(); }
+function saveWrapped(){ if(!lilaPrivateSession)localStorage.setItem('lilaWrapped2026', JSON.stringify(wrapped)); renderWrapped(); }
 function validUrl(value){ try { const u=new URL(value); return u.protocol==='http:' || u.protocol==='https:'; } catch (_) { return false; } }
 function trackKey(){ return $('trackName').value.trim() || 'Canción sin título'; }
 
@@ -657,6 +667,24 @@ let deferredPrompt;$('installBtn').classList.add('hidden');window.addEventListen
 if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 
 
+
+/* Menú de cuenta, foto de perfil y sesión privada */
+const profileStoreKey='lilaProfileSettings';let profileSettings={};try{profileSettings=JSON.parse(localStorage.getItem(profileStoreKey)||'{}')||{};}catch(_){profileSettings={};}
+function lilaApplyProfile(){const avatar=profileSettings.photo||'lila-music-logo.png';$('profileAvatar').src=avatar;$('profileDisplayName').textContent=profileSettings.name||'Mi perfil';$('profileNameInput').value=profileSettings.name||'';const user=window.lilaCurrentUserEmail||'';$('profileEmail').textContent=user||'Cuenta Lila Music';}
+function lilaShowModal(id){$(id).classList.remove('hidden');}
+function lilaCloseModals(){$('profileModal').classList.add('hidden');$('helpModal').classList.add('hidden');$('premiumModal').classList.add('hidden');}
+$('profileMenuToggle').addEventListener('click',()=>{$('profileMenu').classList.toggle('hidden');});
+document.addEventListener('click',e=>{if(!$('profileMenu').contains(e.target)&&!$('profileMenuToggle').contains(e.target))$('profileMenu').classList.add('hidden');if(e.target.matches('[data-close-modal]'))lilaCloseModals();});
+$('profilePhotoInput').addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(!file.type.startsWith('image/')){alert('Elige un archivo de imagen.');return;}if(file.size>2*1024*1024){alert('La foto debe pesar menos de 2 MB.');e.target.value='';return;}const reader=new FileReader();reader.onload=()=>{profileSettings.photo=reader.result;try{localStorage.setItem(profileStoreKey,JSON.stringify(profileSettings));}catch(_){alert('No hay espacio suficiente para guardar esta foto.');return;}lilaApplyProfile();};reader.readAsDataURL(file);e.target.value='';});
+$('accountProfilesBtn').addEventListener('click',()=>{$('profileMenu').classList.add('hidden');lilaApplyProfile();lilaShowModal('profileModal');});
+$('saveProfileName').addEventListener('click',()=>{profileSettings.name=$('profileNameInput').value.trim().slice(0,35)||'Mi perfil';localStorage.setItem(profileStoreKey,JSON.stringify(profileSettings));lilaApplyProfile();lilaCloseModals();});
+$('helpBtn').addEventListener('click',()=>{$('profileMenu').classList.add('hidden');lilaShowModal('helpModal');});
+$('premiumBtn').addEventListener('click',()=>{$('profileMenu').classList.add('hidden');lilaShowModal('premiumModal');});
+let lilaPrivateSession=sessionStorage.getItem('lilaPrivateSession')==='1';function lilaRenderPrivateSession(){const b=$('privateSessionBtn');b.textContent='🕶️ Sesión privada: '+(lilaPrivateSession?'activada':'desactivada');b.setAttribute('aria-pressed',String(lilaPrivateSession));}
+$('privateSessionBtn').addEventListener('click',()=>{lilaPrivateSession=!lilaPrivateSession;sessionStorage.setItem('lilaPrivateSession',lilaPrivateSession?'1':'0');lilaRenderPrivateSession();$('profileMenu').classList.add('hidden');});
+function lilaCurrentUser(){try{const u=window.supabaseClient?.auth?.getUser?.();if(u&&typeof u.then==='function')u.then(({data})=>{window.lilaCurrentUserEmail=data?.user?.email||'';lilaApplyProfile();});}catch(_){}}
+lilaApplyProfile();lilaRenderPrivateSession();lilaCurrentUser();
+
 /* Cola, reproductor ampliado, letras sincronizadas y SoundCloud */
 let lilaQueue=[], lilaIndex=-1, lilaShuffle=false, lilaRepeat=false, lilaLyricLines=[], lilaLyricsTimer=0, lilaSource='audio', lilaSoundcloudWidget=null, lilaSoundcloudReady=false;
 try{lilaQueue=JSON.parse(localStorage.getItem('lilaAudiusQueue')||'[]');}catch(_){lilaQueue=[];}
@@ -666,7 +694,7 @@ let lilaRecentTracks=[];try{lilaRecentTracks=JSON.parse(localStorage.getItem("li
 let lilaPlaylists=[];try{lilaPlaylists=JSON.parse(localStorage.getItem("lilaPlaylists")||"[]");}catch(_){lilaPlaylists=[];}
 function lilaSaveRecent(){try{localStorage.setItem("lilaRecentlyPlayed",JSON.stringify(lilaRecentTracks));}catch(_){}}
 function lilaRecordRecent(track){
- if(!track)return;
+ if(!track||lilaPrivateSession)return;
  const provider=track.provider||"audius";
  lilaRecentTracks=lilaRecentTracks.filter(x=>!(String(x.id)===String(track.id)&&((x.provider||"audius")===provider)));
  lilaRecentTracks.unshift(track);lilaRecentTracks=lilaRecentTracks.slice(0,12);lilaSaveRecent();lilaRenderRecent();
