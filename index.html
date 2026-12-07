@@ -206,6 +206,28 @@ main{padding-bottom:125px!important}
 #librarySyncStatus[data-state="error"]{color:#ffb5c2}
 #musicStatsPanel strong{font-size:22px;overflow-wrap:anywhere}
  .lyrics-heading{display:flex;align-items:center;justify-content:center;gap:12px;margin:22px auto 8px}.lyrics-heading h3{margin:0}.lyrics-heading button{padding:7px 11px;font-size:12px;background:#38294b;border:1px solid #604879}#lilaLyricsPanel{width:min(100%,520px);margin:0 auto}#lilaLyrics{max-height:34vh;overflow:auto;scroll-behavior:smooth;padding:8px 10px;border-radius:16px;background:#1b1427aa}#lilaLyrics [data-line]{padding:4px 0;transition:color .2s}#lilaLyrics .active{color:#fff;font-weight:850;font-size:19px;text-shadow:0 0 16px #c69af3}#miniLyricsBtn{font-size:18px!important;border:1px solid #765794!important}
+/* Vista de letras a pantalla completa, inspirada en reproductores musicales */
+#lilaFullPlayer.lyrics-mode{overflow:hidden;padding:0;background:linear-gradient(160deg,#302044 0%,#171020 48%,#100d18 100%)}
+#lilaFullPlayer.lyrics-mode .lila-player-top{position:relative;z-index:2;flex:0 0 auto;padding:18px 22px;background:linear-gradient(#171020cc,transparent)}
+#lilaFullPlayer.lyrics-mode .lila-player-main{width:100%;max-width:900px;height:calc(100dvh - 68px);min-height:0;margin:0 auto;padding:12px 22px 28px;display:flex;flex-direction:column;text-align:left;overflow:hidden}
+#lilaFullPlayer.lyrics-mode #lilaFullCover,
+#lilaFullPlayer.lyrics-mode #lilaFullProgress,
+#lilaFullPlayer.lyrics-mode .lila-player-buttons,
+#lilaFullPlayer.lyrics-mode .lila-player-main>.row,
+#lilaFullPlayer.lyrics-mode .lyrics-heading{display:none!important}
+#lilaFullPlayer.lyrics-mode .lila-player-title{font-size:clamp(19px,3vw,26px);margin:4px 0 2px;text-align:left}
+#lilaFullPlayer.lyrics-mode .lila-player-sub{font-size:14px;margin:0 0 16px;text-align:left}
+#lilaFullPlayer.lyrics-mode #lilaLyricsPanel{display:block!important;flex:1;min-height:0;width:100%;max-width:760px;margin:0 auto;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#80609e transparent}
+#lilaFullPlayer.lyrics-mode #lilaLyrics{width:100%;max-height:none;height:auto;min-height:100%;box-sizing:border-box;margin:0;padding:18vh 8px 38vh;background:transparent;border-radius:0;overflow:visible;text-align:left;color:#a99bb8;font-size:clamp(23px,4.2vw,34px);font-weight:750;line-height:1.55;white-space:pre-line}
+#lilaFullPlayer.lyrics-mode #lilaLyrics [data-line]{padding:9px 0;transition:color .25s,opacity .25s,transform .25s;opacity:.48}
+#lilaFullPlayer.lyrics-mode #lilaLyrics [data-line].active{color:#fff;opacity:1;font-size:inherit;font-weight:850;text-shadow:0 0 22px #c69af388;transform:translateX(4px)}
+#lilaFullPlayer.lyrics-mode #lilaLyrics:empty:after{content:'Todavía no hay letras disponibles para esta canción 💜';display:block;text-align:center;font-size:17px;font-weight:500}
+@media(max-width:560px){
+ #lilaFullPlayer.lyrics-mode .lila-player-top{padding:14px 16px}
+ #lilaFullPlayer.lyrics-mode .lila-player-main{height:calc(100dvh - 58px);padding:8px 18px 18px}
+ #lilaFullPlayer.lyrics-mode #lilaLyrics{font-size:25px;line-height:1.6;padding-top:16vh;padding-bottom:34vh}
+}
+
 </style>
 </head>
 <body>
@@ -854,7 +876,7 @@ function lilaSaveCurrent(){
  localStorage.setItem("lilaSavedTracks",JSON.stringify(lilaSavedTracks));lilaRenderSaved();$("lilaSaveTrack").textContent="♥ Guardada";
 }
 function lilaOpenFull(){ const p=$('lilaFullPlayer'); p.style.display='flex'; p.classList.add('open'); p.setAttribute('aria-hidden','false'); }
-function lilaCloseFull(){ const p=$('lilaFullPlayer'); p.classList.remove('open'); p.style.display='none'; p.setAttribute('aria-hidden','true'); }
+function lilaCloseFull(){ const p=$('lilaFullPlayer'); p.classList.remove('lyrics-mode'); p.classList.remove('open'); p.style.display='none'; p.setAttribute('aria-hidden','true'); }
 function lilaSyncPlayerInfo(){
  const title=activeTrack?.title || $('nowTitle').textContent || 'Nada reproduciéndose';
  const artist=activeTrack?.artist || $('nowSub').textContent || 'Lila Music';
@@ -863,6 +885,7 @@ function lilaSyncPlayerInfo(){
 }
 function lilaShowLyrics(){
  lilaOpenFull();
+ $('lilaFullPlayer').classList.add('lyrics-mode');
  $('lilaLyricsPanel').classList.remove('hidden');
  $('lilaLyricsToggle').textContent='Ocultar letras';
  $('lilaLyricsToggle').setAttribute('aria-expanded','true');
