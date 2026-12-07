@@ -205,6 +205,7 @@ main{padding-bottom:125px!important}
 #librarySyncStatus[data-state="ok"]{color:#a8e6bd}
 #librarySyncStatus[data-state="error"]{color:#ffb5c2}
 #musicStatsPanel strong{font-size:22px;overflow-wrap:anywhere}
+ .lyrics-heading{display:flex;align-items:center;justify-content:center;gap:12px;margin:22px auto 8px}.lyrics-heading h3{margin:0}.lyrics-heading button{padding:7px 11px;font-size:12px;background:#38294b;border:1px solid #604879}#lilaLyricsPanel{width:min(100%,520px);margin:0 auto}#lilaLyrics{max-height:34vh;overflow:auto;scroll-behavior:smooth;padding:8px 10px;border-radius:16px;background:#1b1427aa}#lilaLyrics [data-line]{padding:4px 0;transition:color .2s}#lilaLyrics .active{color:#fff;font-weight:850;font-size:19px;text-shadow:0 0 16px #c69af3}#miniLyricsBtn{font-size:18px!important;border:1px solid #765794!important}
 </style>
 </head>
 <body>
@@ -349,6 +350,7 @@ main{padding-bottom:125px!important}
     <button id="miniToggle" type="button" title="Reproducir o pausar">▶</button>
     <button id="miniNext" type="button" title="Siguiente">⏭</button>
     <button id="miniRepeat" type="button" title="Repetir">🔁</button>
+    <button id="miniLyricsBtn" type="button" title="Ver letras" aria-label="Ver letras">🎤</button>
     <input id="miniProgress" type="range" min="0" max="100" value="0" aria-label="Progreso de reproducción">
   </div>
   <button id="installBtn" class="primary hidden">Instalar app</button>
@@ -368,7 +370,7 @@ main{padding-bottom:125px!important}
    <button id="lilaNext" type="button" aria-label="Siguiente">⏭</button>
    <button id="lilaRepeat" type="button">🔁 Repetir: no</button>
   </div>
-  <div class="row" style="justify-content:center"><button id="lilaSaveTrack" type="button">♡ Guardar en mi biblioteca</button><button id="lilaAddToPlaylist" type="button">＋ Añadir a playlist</button></div><h3>Letras</h3><div id="lilaLyrics" aria-live="polite">Busca una canción para consultar sus letras.</div>
+  <div class="row" style="justify-content:center"><button id="lilaSaveTrack" type="button">♡ Guardar en mi biblioteca</button><button id="lilaAddToPlaylist" type="button">＋ Añadir a playlist</button></div><div class="lyrics-heading"><h3>🎤 Letras</h3><button id="lilaLyricsToggle" type="button" aria-expanded="true">Ocultar letras</button></div><div id="lilaLyricsPanel"><div id="lilaLyrics" aria-live="polite">Reproduce una canción y toca el micrófono para consultar su letra.</div></div>
  </div>
 </div>
 </div><!-- appShell -->
@@ -859,6 +861,19 @@ function lilaSyncPlayerInfo(){
  $('lilaFullTitle').textContent=title; $('lilaFullArtist').textContent=artist;
  $('lilaFullCover').src=$('nowCover').src;
 }
+function lilaShowLyrics(){
+ lilaOpenFull();
+ $('lilaLyricsPanel').classList.remove('hidden');
+ $('lilaLyricsToggle').textContent='Ocultar letras';
+ $('lilaLyricsToggle').setAttribute('aria-expanded','true');
+ setTimeout(()=>$('lilaLyrics').scrollIntoView({behavior:'smooth',block:'center'}),120);
+}
+$('miniLyricsBtn').addEventListener('click',lilaShowLyrics);
+$('lilaLyricsToggle').addEventListener('click',()=>{
+ const panel=$('lilaLyricsPanel'),hidden=panel.classList.toggle('hidden');
+ $('lilaLyricsToggle').textContent=hidden?'Mostrar letras':'Ocultar letras';
+ $('lilaLyricsToggle').setAttribute('aria-expanded',String(!hidden));
+});
 $('nowCover').addEventListener('click',lilaOpenFull);
 $('nowTitle').addEventListener('click',lilaOpenFull);
 $('lilaBack').addEventListener('click',lilaCloseFull);
