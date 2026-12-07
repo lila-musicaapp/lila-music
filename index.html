@@ -169,7 +169,7 @@ main{padding-bottom:125px!important}
 
 
 /* Tarjetas informativas compactas: se conserva el tamaño de letra */
-.grid .tile{padding:9px 13px!important;border-radius:13px!important}
+.grid .tile{padding:6px 10px!important;border-radius:11px!important}
 .grid .tile h3{margin:0 0 5px!important}
 .grid .tile p{margin:0!important;line-height:1.4!important}
 .grid{gap:8px!important}
@@ -178,6 +178,18 @@ main{padding-bottom:125px!important}
 .lila-listen-heading p{margin:0!important}
 
 .lila-chips,.lila-playlists{display:flex;flex-wrap:wrap;gap:9px}.lila-chips button,.lila-playlists button{border:1px solid #604879;background:#2a2038;color:#f5eaff;border-radius:999px;padding:10px 14px;font-size:13px}.lila-chips button:hover,.lila-playlists button:hover{background:#49315f;border-color:#b88bea}.lila-playlists button{border-radius:14px;flex:1 1 170px;text-align:left}
+
+.recent-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.recent-row:last-child{border-bottom:0}
+.recent-row img{width:44px;height:44px;object-fit:cover;border-radius:9px;flex:none}
+.recent-row .recent-meta{min-width:0;flex:1}
+.recent-row strong,.recent-row span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recent-row span{font-size:12px;color:var(--muted)}
+.recent-row button,.playlist-card button{padding:8px 10px;font-size:12px}
+.playlist-card{padding:12px 14px;background:#302341;border:1px solid #49365e;border-radius:14px;margin:9px 0}
+.playlist-card h3{margin:0 0 8px}
+.playlist-song{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--line)}
+#playlistTarget{max-width:100%;flex:1;min-width:180px}
 </style>
 </head>
 <body>
@@ -207,7 +219,7 @@ main{padding-bottom:125px!important}
 <div id="appShell" class="hidden">
 <header><div class="brand"><img class="logo" src="lila-music-logo.png" alt="Lila Music"><span>Lila Music</span></div><div class="header-actions"><span class="pill">Tu música, tu espacio 💜</span><button type="button" id="signOutBtn" class="signout-btn">Salir</button></div></header>
 <main>
-<section class="hero"><h1>Hola, bienvenida 💜</h1><p>Tu rincón musical en tonos lila. Escucha audio desde enlaces directos y mira videoclips con el reproductor oficial de YouTube.</p></section>
+<section class="hero"><h1>Hola, bienvenida 💜</h1><p>Tu espacio musical en tonos lila: escucha audio desde enlaces directos y disfruta videoclips con el reproductor oficial de YouTube. Gratis y ligera, con música disponible según las fuentes enlazadas.</p></section>
 <nav class="tabs" aria-label="Secciones">
 <button class="tab active" data-tab="music">🎵 Música</button><button class="tab" data-tab="videos">🎬 Videos</button><button class="tab" data-tab="library">💜 Mi biblioteca</button><button class="tab" data-tab="wrapped">✨ Lila Wrapped</button>
 </nav>
@@ -218,6 +230,7 @@ main{padding-bottom:125px!important}
 <div class="row"><input id="audiusQuery" type="search" placeholder="Escribe una canción, artista o género..." aria-label="Buscar canciones"><button class="primary" id="audiusSearch">Buscar</button><button id="lilaQuickShuffle" type="button" disabled>🔀 Sorpréndeme</button></div>
 <p id="audiusStatus" class="small" role="status">Escribe una canción o artista para comenzar.</p>
 <div id="audiusResults"></div>
+<div class="panel" id="recentPanel"><h2>🕘 Reproducidas recientemente</h2><div id="recentTracks"><p class="small">Las canciones que escuches aparecerán aquí.</p></div></div>
 </div>
 
 
@@ -270,7 +283,7 @@ main{padding-bottom:125px!important}
 <section id="library" class="tabpage hidden">
 <div class="panel"><h2>Mi biblioteca 💜</h2><p class="small">Guarda tus enlaces favoritos en este dispositivo. No se sincronizan automáticamente entre tu celular y laptop.</p>
 <div class="row"><input id="favName" placeholder="Nombre de la canción o video"><input id="favUrl" placeholder="Enlace"><button class="primary" id="addFav">Guardar</button></div>
-<div id="favorites"></div><h3 style="margin-top:18px">🎵 Mi música guardada</h3><p class="small">Tus canciones guardadas quedan en este dispositivo.</p><div id="audiusSaved"></div>
+<div id="favorites"></div><h3 style="margin-top:18px">🎶 Mis playlists</h3><p class="small">Crea tus propias listas y añade las canciones que quieras.</p><div class="row"><input id="newPlaylistName" type="text" placeholder="Nombre de tu playlist"><button class="primary" id="createPlaylist" type="button">＋ Crear playlist</button></div><div class="row" style="margin-top:10px"><select id="playlistTarget" aria-label="Seleccionar playlist"><option value="">Selecciona una playlist</option></select><button id="addCurrentToPlaylist" type="button">Añadir canción actual</button></div><div id="playlistsList" style="margin-top:12px"></div><h3 style="margin-top:18px">🎵 Mi música guardada</h3><p class="small">Tus canciones guardadas quedan en este dispositivo.</p><div id="audiusSaved"></div>
 </div>
 </section>
 
@@ -297,7 +310,7 @@ main{padding-bottom:125px!important}
   <p class="small" style="margin-top:12px">Nota: las estadísticas se guardan en este navegador y dispositivo. Los videoclips de YouTube no se contabilizan todavía. Para obtener artista y género precisos, escribe esos datos al iniciar una canción.</p>
  </div>
 </section>
-<footer>Hecha para ti · Gratis y ligera · La disponibilidad de música depende de las fuentes enlazadas.</footer>
+
 </main>
 <div class="bottom">
   <div class="now-track">
@@ -332,7 +345,7 @@ main{padding-bottom:125px!important}
    <button id="lilaNext" type="button" aria-label="Siguiente">⏭</button>
    <button id="lilaRepeat" type="button">🔁 Repetir: no</button>
   </div>
-  <button id="lilaSaveTrack" type="button">♡ Guardar en mi biblioteca</button><h3>Letras</h3><div id="lilaLyrics" aria-live="polite">Busca una canción para consultar sus letras.</div>
+  <div class="row" style="justify-content:center"><button id="lilaSaveTrack" type="button">♡ Guardar en mi biblioteca</button><button id="lilaAddToPlaylist" type="button">＋ Añadir a playlist</button></div><h3>Letras</h3><div id="lilaLyrics" aria-live="polite">Busca una canción para consultar sus letras.</div>
  </div>
 </div>
 </div><!-- appShell -->
@@ -480,9 +493,11 @@ function renderAudiusResults(tracks){
     const duration=track.duration?formatDuration(track.duration):"";
     const artist=document.createElement("span"); artist.textContent=lilaTrackArtist(track)+(duration?" · "+duration:"");
     meta.append(title,artist);
+    const actions=document.createElement("div");actions.style.display="flex";actions.style.gap="6px";actions.style.flexWrap="wrap";
     const play=document.createElement("button"); play.className="primary"; play.type="button"; play.textContent="▶ Escuchar";
     play.addEventListener("click",()=>lilaPlayAudiusAt(index));
-    row.append(cover,meta,play); root.append(row);
+    const add=document.createElement("button");add.type="button";add.textContent="＋ Lista";add.title="Añadir a la playlist seleccionada";add.addEventListener("click",()=>lilaAddTrackToSelectedPlaylist(track));
+    actions.append(play,add);row.append(cover,meta,actions); root.append(row);
   });
 }
 async function searchLila(queryOverride,genreMode){
@@ -646,6 +661,81 @@ if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator
 let lilaQueue=[], lilaIndex=-1, lilaShuffle=false, lilaRepeat=false, lilaLyricLines=[], lilaLyricsTimer=0, lilaSource='audio', lilaSoundcloudWidget=null, lilaSoundcloudReady=false;
 try{lilaQueue=JSON.parse(localStorage.getItem('lilaAudiusQueue')||'[]');}catch(_){lilaQueue=[];}
 function lilaPersistQueue(){try{localStorage.setItem('lilaAudiusQueue',JSON.stringify(lilaQueue));}catch(_){}} 
+
+let lilaRecentTracks=[];try{lilaRecentTracks=JSON.parse(localStorage.getItem("lilaRecentlyPlayed")||"[]");}catch(_){lilaRecentTracks=[];}
+let lilaPlaylists=[];try{lilaPlaylists=JSON.parse(localStorage.getItem("lilaPlaylists")||"[]");}catch(_){lilaPlaylists=[];}
+function lilaSaveRecent(){try{localStorage.setItem("lilaRecentlyPlayed",JSON.stringify(lilaRecentTracks));}catch(_){}}
+function lilaRecordRecent(track){
+ if(!track)return;
+ const provider=track.provider||"audius";
+ lilaRecentTracks=lilaRecentTracks.filter(x=>!(String(x.id)===String(track.id)&&((x.provider||"audius")===provider)));
+ lilaRecentTracks.unshift(track);lilaRecentTracks=lilaRecentTracks.slice(0,12);lilaSaveRecent();lilaRenderRecent();
+}
+function lilaRenderRecent(){
+ const root=$("recentTracks");if(!root)return;root.innerHTML="";
+ if(!lilaRecentTracks.length){root.innerHTML='<p class="small">Las canciones que escuches aparecerán aquí.</p>';return;}
+ lilaRecentTracks.forEach((track)=>{
+  const row=document.createElement("div");row.className="recent-row";
+  const img=document.createElement("img");img.src=lilaTrackCover(track);img.alt="";
+  const meta=document.createElement("div");meta.className="recent-meta";
+  const title=document.createElement("strong");title.textContent=track.title||"Canción";
+  const artist=document.createElement("span");artist.textContent=lilaTrackArtist(track);
+  meta.append(title,artist);
+  const play=document.createElement("button");play.type="button";play.textContent="▶";
+  play.addEventListener("click",()=>{lilaQueue=[track];lilaIndex=0;lilaPersistQueue();lilaPlayAudiusAt(0);});
+  row.append(img,meta,play);root.append(row);
+ });
+}
+function lilaSavePlaylists(){try{localStorage.setItem("lilaPlaylists",JSON.stringify(lilaPlaylists));}catch(_){}}
+function lilaRenderPlaylists(){
+ const select=$("playlistTarget"),root=$("playlistsList");if(!select||!root)return;
+ const previous=select.value;select.innerHTML='<option value="">Selecciona una playlist</option>';
+ lilaPlaylists.forEach((list,i)=>{const option=document.createElement("option");option.value=String(i);option.textContent=list.name;select.append(option);});
+ if(lilaPlaylists[Number(previous)])select.value=previous;
+ root.innerHTML="";
+ if(!lilaPlaylists.length){root.innerHTML='<p class="small">Todavía no has creado playlists.</p>';return;}
+ lilaPlaylists.forEach((list,index)=>{
+  const card=document.createElement("div");card.className="playlist-card";
+  const heading=document.createElement("h3");heading.textContent="💜 "+list.name+" · "+list.tracks.length+" canciones";
+  const actions=document.createElement("div");actions.style.display="flex";actions.style.gap="7px";actions.style.flexWrap="wrap";
+  const playAll=document.createElement("button");playAll.textContent="▶ Reproducir lista";playAll.disabled=!list.tracks.length;
+  playAll.addEventListener("click",()=>{lilaQueue=list.tracks.slice();lilaIndex=0;lilaPersistQueue();lilaPlayAudiusAt(0);document.querySelector('[data-tab="music"]').click();});
+  const remove=document.createElement("button");remove.textContent="Eliminar playlist";
+  remove.addEventListener("click",()=>{if(confirm('¿Eliminar la playlist "'+list.name+'"?')){lilaPlaylists.splice(index,1);lilaSavePlaylists();lilaRenderPlaylists();}});
+  actions.append(playAll,remove);card.append(heading,actions);
+  list.tracks.forEach((track,trackIndex)=>{
+   const line=document.createElement("div");line.className="playlist-song";
+   const name=document.createElement("span");name.textContent=(track.title||"Canción")+" · "+lilaTrackArtist(track);
+   const removeTrack=document.createElement("button");removeTrack.textContent="Quitar";
+   removeTrack.addEventListener("click",()=>{list.tracks.splice(trackIndex,1);lilaSavePlaylists();lilaRenderPlaylists();});
+   line.append(name,removeTrack);card.append(line);
+  });
+  root.append(card);
+ });
+}
+function lilaAddTrackToSelectedPlaylist(track){
+ const select=$("playlistTarget"),index=select?Number(select.value):-1;
+ if(!select||select.value===""||!lilaPlaylists[index]){alert("Primero crea una playlist y selecciónala en Mi biblioteca.");return;}
+ const list=lilaPlaylists[index];
+ if(list.tracks.some(x=>String(x.id)===String(track.id)&&(x.provider||"audius")===(track.provider||"audius"))){alert("Esa canción ya está en la playlist.");return;}
+ list.tracks.push(track);lilaSavePlaylists();lilaRenderPlaylists();select.value=String(index);
+}
+$("createPlaylist").addEventListener("click",()=>{
+ const input=$("newPlaylistName"),name=input.value.trim();
+ if(!name){alert("Escribe un nombre para tu playlist.");return;}
+ if(lilaPlaylists.some(x=>x.name.toLowerCase()===name.toLowerCase())){alert("Ya existe una playlist con ese nombre.");return;}
+ lilaPlaylists.push({name,tracks:[]});input.value="";lilaSavePlaylists();lilaRenderPlaylists();$("playlistTarget").value=String(lilaPlaylists.length-1);
+});
+$("addCurrentToPlaylist").addEventListener("click",()=>{
+ const track=lilaQueue[lilaIndex];if(!track){alert("Primero reproduce o selecciona una canción de Audius o Jamendo.");return;}
+ lilaAddTrackToSelectedPlaylist(track);
+});
+$("lilaAddToPlaylist").addEventListener("click",()=>{
+ const track=lilaQueue[lilaIndex];if(!track){alert("Primero selecciona una canción de Audius o Jamendo.");return;}
+ lilaAddTrackToSelectedPlaylist(track);
+});
+lilaRenderRecent();lilaRenderPlaylists();
+
 let lilaSavedTracks=[];try{lilaSavedTracks=JSON.parse(localStorage.getItem('lilaSavedTracks')||'[]');}catch(_){lilaSavedTracks=[];}
 function lilaRenderSaved(){
  const root=$("audiusSaved");if(!root)return;root.innerHTML="";
@@ -695,6 +785,7 @@ function lilaPlayAudiusAt(index){
  if(index<0||index>=lilaQueue.length)return;
  lilaIndex=index;lilaPersistQueue();
  const track=lilaQueue[index],isJamendo=track.provider==="jamendo";
+ lilaRecordRecent(track);
  const title=track.title||"Canción",artist=lilaTrackArtist(track);
  const genre=isJamendo?(track.musicinfo?.tags?.genres?.[0]||"Género no indicado"):(track.genre||"Género no indicado");
  const stream=isJamendo?track.audio:(AUDIUS_API+"/tracks/"+encodeURIComponent(track.id)+"/stream?app_name="+encodeURIComponent(AUDIUS_APP_NAME));
