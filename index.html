@@ -168,11 +168,14 @@ main{padding-bottom:125px!important}
 }
 
 
-/* Tarjetas informativas más compactas */
-.grid .tile{padding:10px 13px!important;border-radius:14px!important}
-.grid .tile h3{font-size:14px!important;margin:0 0 5px!important}
-.grid .tile p{font-size:11px!important;line-height:1.35!important;margin:0!important}
-.grid{gap:9px!important}
+/* Tarjetas informativas compactas: se conserva el tamaño de letra */
+.grid .tile{padding:9px 13px!important;border-radius:13px!important}
+.grid .tile h3{margin:0 0 5px!important}
+.grid .tile p{margin:0!important;line-height:1.4!important}
+.grid{gap:8px!important}
+.lila-listen-heading{padding:13px 17px!important;margin-top:4px!important;margin-bottom:10px!important}
+.lila-listen-heading h2{margin-bottom:4px!important}
+.lila-listen-heading p{margin:0!important}
 
 .lila-chips,.lila-playlists{display:flex;flex-wrap:wrap;gap:9px}.lila-chips button,.lila-playlists button{border:1px solid #604879;background:#2a2038;color:#f5eaff;border-radius:999px;padding:10px 14px;font-size:13px}.lila-chips button:hover,.lila-playlists button:hover{background:#49315f;border-color:#b88bea}.lila-playlists button{border-radius:14px;flex:1 1 170px;text-align:left}
 </style>
@@ -212,11 +215,21 @@ main{padding-bottom:125px!important}
 <div class="panel">
 <h2>🔎 Buscar música en Lila Music</h2>
 <p class="small">Encuentra canciones y escucha tus favoritas sin salir de Lila Music. 💜</p>
-<div class="row"><input id="audiusQuery" type="search" placeholder="Escribe una canción, artista o género..." aria-label="Buscar canciones"><button class="primary" id="audiusSearch">Buscar</button></div>
+<div class="row"><input id="audiusQuery" type="search" placeholder="Escribe una canción, artista o género..." aria-label="Buscar canciones"><button class="primary" id="audiusSearch">Buscar</button><button id="lilaQuickShuffle" type="button" disabled>🔀 Sorpréndeme</button></div>
 <p id="audiusStatus" class="small" role="status">Escribe una canción o artista para comenzar.</p>
 <div id="audiusResults"></div>
 </div>
 
+
+<div class="panel" style="display:none">
+<h2>Reproducir música desde un enlace</h2>
+<p class="small">Pega un enlace directo a un archivo de audio MP3, OGG o WAV de una fuente que permita reproducirlo. Los enlaces a páginas web normales no funcionan como archivos de audio.</p>
+<div class="row"><input id="audioUrl" type="url" placeholder="https://.../cancion.mp3" aria-label="Enlace directo de audio"><button class="primary" id="playAudio">Reproducir</button></div><div class="row" style="margin-top:9px"><input id="trackName" placeholder="Nombre de la canción (opcional)"><input id="artistName" placeholder="Artista (opcional)"><input id="genreName" placeholder="Género (opcional)"></div>
+<audio id="player" controls preload="none"></audio>
+<div class="row"><button id="repeatBtn">🔁 Repetir: no</button><button id="speedBtn">Velocidad: 1×</button><button id="timerBtn">⏲ Temporizador</button></div>
+<p class="small" id="audioStatus">La reproducción en segundo plano depende del navegador, del sistema y de la fuente de audio.</p>
+</div>
+<div class="panel lila-listen-heading"><h2>🎧 Escuchar música en Lila Music</h2><p class="small">Más formas de encontrar y disfrutar tus canciones.</p></div>
 <div class="panel" id="soundcloudPanel">
 <h2>🎵 Escuchar desde un enlace</h2>
 <p class="small">Pega el enlace público de una canción o lista para escucharla aquí.</p>
@@ -238,14 +251,7 @@ main{padding-bottom:125px!important}
 <button type="button" data-lila-query="sleep calm ambient">🌙 Para dormir</button>
 </div>
 </div>
-<div class="panel" style="display:none">
-<h2>Reproducir música desde un enlace</h2>
-<p class="small">Pega un enlace directo a un archivo de audio MP3, OGG o WAV de una fuente que permita reproducirlo. Los enlaces a páginas web normales no funcionan como archivos de audio.</p>
-<div class="row"><input id="audioUrl" type="url" placeholder="https://.../cancion.mp3" aria-label="Enlace directo de audio"><button class="primary" id="playAudio">Reproducir</button></div><div class="row" style="margin-top:9px"><input id="trackName" placeholder="Nombre de la canción (opcional)"><input id="artistName" placeholder="Artista (opcional)"><input id="genreName" placeholder="Género (opcional)"></div>
-<audio id="player" controls preload="none"></audio>
-<div class="row"><button id="repeatBtn">🔁 Repetir: no</button><button id="speedBtn">Velocidad: 1×</button><button id="timerBtn">⏲ Temporizador</button></div>
-<p class="small" id="audioStatus">La reproducción en segundo plano depende del navegador, del sistema y de la fuente de audio.</p>
-</div>
+
 <div class="grid">
 <div class="tile"><h3>🎧 Menos consumo</h3><p>La aplicación no reproduce audio ni descarga música hasta que tú lo indiques. Evita mantener pestañas innecesarias abiertas.</p></div>
 <div class="tile"><h3>📱 Pantalla apagada</h3><p>Los archivos de audio directos pueden continuar en segundo plano en navegadores compatibles. Algunos teléfonos pueden pausar la reproducción por ahorro de batería.</p></div>
@@ -464,6 +470,7 @@ function lilaTrackCover(track){return track.provider==="jamendo"?(track.image||"
 function renderAudiusResults(tracks){
   const root=$("audiusResults"); root.innerHTML="";
   lilaQueue=tracks.slice(); lilaIndex=-1; lilaPersistQueue();
+  $("lilaQuickShuffle").disabled=!tracks.length;
   if(!tracks.length){root.innerHTML='<p class="small">No encontramos canciones. Prueba con otro nombre o género. 💜</p>';return;}
   tracks.forEach((track,index)=>{
     const row=document.createElement("div"); row.className="audius-result";
@@ -512,6 +519,7 @@ async function searchLila(queryOverride,genreMode){
 }
 function searchAudius(){return searchLila();}
 $("audiusSearch").addEventListener("click",searchAudius);
+$("lilaQuickShuffle").addEventListener("click",()=>{if(!lilaQueue.length)return;const index=Math.floor(Math.random()*lilaQueue.length);lilaPlayAudiusAt(index);});
 $("audiusQuery").addEventListener("keydown",event=>{if(event.key==="Enter")searchAudius();});
 document.querySelectorAll("[data-lila-query]").forEach(button=>button.addEventListener("click",()=>searchLila(button.dataset.lilaQuery,true)));
 
