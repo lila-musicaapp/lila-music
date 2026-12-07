@@ -110,7 +110,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
   .mini-controls{width:38%;gap:5px}
 }
 \n
-.news-button{position:relative!important;width:42px;height:42px;padding:0!important;border-radius:50%!important;font-size:25px!important;color:#f3d8ff!important;background:#382548!important}.news-dot{position:absolute;width:8px;height:8px;border-radius:50%;background:#ff8fc8;right:7px;top:6px}.volume-control{display:flex;align-items:center;gap:8px;min-width:150px;color:#e8d8f7;font-size:12px}.volume-control input{width:100px;accent-color:#c69af3}.volume-control #volumeValue{min-width:34px}@media(max-width:760px){.volume-control{order:4;width:100%;justify-content:center}.volume-control input{width:min(55vw,220px)}.news-button{width:38px;height:38px}}
+.news-button{position:relative!important;width:42px;height:42px;padding:0!important;border-radius:50%!important;font-size:22px!important;color:#c69af3!important;background:#382548!important;display:flex;align-items:center;justify-content:center}.volume-control{display:flex;align-items:center;gap:8px;min-width:150px;color:#e8d8f7;font-size:12px}.volume-control input{width:100px;accent-color:#c69af3}.volume-control #volumeValue{min-width:34px}@media(max-width:760px){.volume-control{order:4;width:100%;justify-content:center}.volume-control input{width:min(55vw,220px)}.news-button{width:38px;height:38px}}
 /* Reproductor ampliado */
 #lilaFullPlayer{position:fixed;inset:0;z-index:9999;background:radial-gradient(ellipse at top,#39244f,#100d18 65%);display:none;overflow:auto;padding:22px}
 #lilaFullPlayer.open{display:flex;flex-direction:column}
@@ -256,7 +256,7 @@ main{padding-bottom:125px!important}
   </div>
 </section>
 <div id="appShell" class="hidden">
-<header><div class="header-left"><button type="button" id="profileMenuToggle" class="profile-menu-toggle" aria-label="Abrir menú de cuenta">☰</button><div class="brand"><img class="logo" src="lila-music-logo.png" alt="Lila Music"><span>Lila Music</span></div></div><div class="header-actions"><button type="button" id="newsBtn" class="news-button" aria-label="Últimas novedades" title="Últimas novedades">♡<span class="news-dot"></span></button><span class="pill">Tu música, tu espacio 💜</span><button type="button" id="signOutBtn" class="signout-btn">Salir</button></div></header>
+<header><div class="header-left"><button type="button" id="profileMenuToggle" class="profile-menu-toggle" aria-label="Abrir menú de cuenta">☰</button><div class="brand"><img class="logo" src="lila-music-logo.png" alt="Lila Music"><span>Lila Music</span></div></div><div class="header-actions"><button type="button" id="newsBtn" class="news-button" aria-label="Últimas novedades" title="Últimas novedades">💜</button><span class="pill">Tu música, tu espacio 💜</span><button type="button" id="signOutBtn" class="signout-btn">Salir</button></div></header>
 <aside id="profileMenu" class="profile-menu hidden" aria-label="Menú de cuenta"><div class="profile-menu-head"><img id="profileAvatar" src="lila-music-logo.png" alt="Foto de perfil"><div><strong id="profileDisplayName">Mi perfil</strong><span id="profileEmail">Cuenta Lila Music</span></div></div><label class="profile-menu-item" for="profilePhotoInput">📷 Cambiar foto de perfil</label><input id="profilePhotoInput" type="file" accept="image/*" class="hidden"><button type="button" class="profile-menu-item" id="accountProfilesBtn">👤 Cuenta y perfiles</button><button type="button" class="profile-menu-item" id="helpBtn">❔ Ayuda</button><button type="button" class="profile-menu-item" id="privateSessionBtn" aria-pressed="false">🕶️ Sesión privada: desactivada</button><button type="button" class="profile-menu-item premium-menu-item" id="premiumBtn">💜 Cámbiate a Premium</button></aside>
 <div id="profileModal" class="profile-modal hidden" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle"><div class="profile-modal-card"><button type="button" class="modal-close" data-close-modal>✕</button><h2 id="profileModalTitle">Cuenta y perfiles</h2><p class="small">Personaliza el nombre que aparece en este dispositivo.</p><label for="profileNameInput">Nombre de perfil</label><input id="profileNameInput" type="text" maxlength="35" placeholder="¿Cómo quieres que te llamemos?"><div class="row" style="margin-top:12px"><button type="button" class="primary" id="saveProfileName">Guardar perfil</button><button type="button" data-close-modal>Cerrar</button></div><p class="small" id="profileModalNote">La foto y el nombre se guardan en este navegador.</p></div></div>
 <div id="newsModal" class="profile-modal hidden" role="dialog" aria-modal="true" aria-labelledby="newsModalTitle"><div class="profile-modal-card"><button type="button" class="modal-close" data-close-modal>✕</button><h2 id="newsModalTitle">💜 Novedades de Lila Music</h2><p>Estas son las funciones que estamos estrenando:</p><ul><li>🎚️ Control de volumen dentro de Lila Music.</li><li>📡 Opción para conectar con dispositivos compatibles.</li><li>🎤 Letras, cola de reproducción y biblioteca sincronizada.</li></ul><p class="small">Seguiremos mejorando Lila Music. Algunas funciones dependen del navegador y de la fuente musical.</p><button type="button" class="primary" data-close-modal>¡Genial!</button></div></div>
@@ -272,7 +272,7 @@ main{padding-bottom:125px!important}
 <h2>¿Qué quieres reproducir? 🎧</h2>
 <p class="small">Busca una canción, artista o género y deja que suene tu música favorita. 💜</p>
 <div class="row"><input id="audiusQuery" type="search" placeholder="Escribe una canción, artista o género..." aria-label="Buscar canciones"><button class="primary" id="audiusSearch">Buscar</button><button id="lilaQuickShuffle" type="button" disabled>🔀 Sorpréndeme</button></div>
-<p id="audiusStatus" class="small" role="status">Escribe una canción o artista para comenzar.</p>
+<p id="audiusStatus" class="small" role="status"></p>
 <div id="audiusResults"></div>
 <div class="panel" id="recentPanel"><h2>🕘 Reproducidas recientemente</h2><div id="recentTracks"><p class="small">Las canciones que escuches aparecerán aquí.</p></div></div>
 <div class="panel" id="playlistPanel"><h2>🎶 Tus playlists</h2><p class="small">Crea tus propias listas y guarda en ellas las canciones que te gustan.</p></div>
@@ -989,7 +989,7 @@ async function lilaLoadLyrics(title,artist){
   }else if(data.plainLyrics){root.textContent=data.plainLyrics;}
   else throw new Error('Sin letra disponible');
  }catch(error){
-  if(requestId===lilaLyricsRequestId)root.textContent='No encontramos la letra de esta canción. Prueba con otra versión o título. 💜';
+  if(requestId===lilaLyricsRequestId)root.textContent='No encontramos la letra de esta canción.';
  }
 }
 lilaRenderSaved();lilaSyncMiniButtons();
