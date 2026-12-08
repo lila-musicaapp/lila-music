@@ -543,6 +543,16 @@ function formatDuration(seconds){
 const JAMENDO_CLIENT_ID="b053f259";
 function lilaTrackArtist(track){return track.provider==="jamendo"?(track.artist_name||"Artista independiente"):(track.user&&track.user.name?track.user.name:"Artista independiente");}
 function lilaTrackCover(track){return track.provider==="jamendo"?(track.image||"icon-192.png"):audiusArtwork(track)||"icon-192.png";}
+function lilaIsLongTrack(track){
+  const duration=Number(track&&track.duration);
+  if(!Number.isFinite(duration)||duration<90)return false;
+  if(track.provider==="jamendo")return typeof track.audio==="string"&&/^https?:\/\//i.test(track.audio);
+  return track.provider==="audius"&&Boolean(track.id);
+}
+function lilaTrackKey(track){
+  const clean=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+  return clean(track.title)+"|"+clean(lilaTrackArtist(track));
+}
 function renderAudiusResults(tracks){
   const root=$("audiusResults"); root.innerHTML="";
   lilaQueue=tracks.slice(); lilaIndex=-1; lilaPersistQueue();
@@ -569,26 +579,34 @@ async function searchLila(queryOverride,genreMode){
   $("audiusQuery").value=query;
   $("audiusSearch").disabled=true; $("audiusStatus").textContent="Buscando canciones…"; $("audiusResults").innerHTML="";
   const audiusTask=(async()=>{
-    const url=AUDIUS_API+"/tracks/search?query="+encodeURIComponent(query)+"&limit=30&app_name="+encodeURIComponent(AUDIUS_APP_NAME);
+    const url=AUDIUS_API+"/tracks/search?query="+encodeURIComponent(query)+"&limit=50&app_name="+encodeURIComponent(AUDIUS_APP_NAME);
     const response=await fetch(url,{headers:{"Accept":"application/json"}});
     if(!response.ok)throw new Error("Audius "+response.status);
     const payload=await response.json();
-    return (payload&&payload.data?payload.data:[]).map(track=>({...track,provider:"audius"}));
+    return (payload&&payload.data?payload.data:[]).map(track=>({...track,provider:"audius"})).filter(lilaIsLongTrack);
   })();
   const jamendoTask=(async()=>{
-    const params=new URLSearchParams({client_id:JAMENDO_CLIENT_ID,format:"json",limit:"50",audioformat:"mp32",type:"single albumtrack",include:"musicinfo"});
+    const params=new URLSearchParams({client_id:JAMENDO_CLIENT_ID,format:"json",limit:"100",audioformat:"mp32",type:"single albumtrack",include:"musicinfo"});
     if(genreMode)params.set("fuzzytags",query);else params.set("search",query);
     const response=await fetch("https://api.jamendo.com/v3.0/tracks/?"+params.toString(),{headers:{"Accept":"application/json"}});
     if(!response.ok)throw new Error("Jamendo "+response.status);
     const payload=await response.json();
-    return (payload&&payload.results?payload.results:[]).filter(track=>track.audio).map(track=>({...track,provider:"jamendo"}));
+    return (payload&&payload.results?payload.results:[]).map(track=>({...track,provider:"jamendo"})).filter(lilaIsLongTrack);
   })();
   const results=await Promise.allSettled([audiusTask,jamendoTask]);
   const audius=results[0].status==="fulfilled"?results[0].value:[];
   const jamendo=results[1].status==="fulfilled"?results[1].value:[];
   const mixed=[];
+  const seen=new Set();
   const max=Math.max(audius.length,jamendo.length);
-  for(let i=0;i<max;i++){if(audius[i])mixed.push(audius[i]);if(jamendo[i])mixed.push(jamendo[i]);}
+  for(let i=0;i<max;i++){
+    for(const track of [audius[i],jamendo[i]]){
+      if(!track)continue;
+      const key=lilaTrackKey(track);
+      if(seen.has(key))continue;
+      seen.add(key);mixed.push(track);
+    }
+  }
   renderAudiusResults(mixed);
   const errors=results.filter(x=>x.status==="rejected").length;
   $("audiusStatus").textContent=mixed.length?"Encontramos "+mixed.length+" canciones para ti."+(errors?" Algunas canciones podrían no estar disponibles.":""):"No hubo resultados. Comprueba tu conexión o prueba otra búsqueda.";
