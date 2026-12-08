@@ -266,7 +266,7 @@ main{padding-bottom:125px!important}
 <main>
 <section class="hero"><h1>Hola, bienvenida 💜</h1><p>Tu espacio musical en tonos lila: escucha audio desde enlaces directos y disfruta videoclips con el reproductor oficial de YouTube. Gratis y ligera, con música disponible según las fuentes enlazadas.</p></section>
 <nav class="tabs" aria-label="Secciones">
-<button class="tab active" data-tab="music">🎵 Música</button><button class="tab" data-tab="videos">🎬 Videos</button><button class="tab" data-tab="library">💜 Mi biblioteca</button><button class="tab" data-tab="wrapped">✨ Lila Wrapped</button>
+<button class="tab active" data-tab="music">🎵 Música</button><button class="tab" data-tab="videos">🎬 Videos</button><button class="tab" data-tab="fma">🎼 Free Music Archive</button><button class="tab" data-tab="library">💜 Mi biblioteca</button><button class="tab" data-tab="wrapped">✨ Lila Wrapped</button>
 </nav>
 <section id="music" class="tabpage">
 <div class="panel">
@@ -329,6 +329,15 @@ main{padding-bottom:125px!important}
 <div id="videoWrap" class="hidden"><iframe id="videoFrame" title="Reproductor de YouTube" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
 <div class="row" style="margin-top:12px"><button id="searchYT">Buscar en YouTube ↗</button></div>
 <p class="small">Nota: YouTube puede impedir la reproducción en segundo plano desde navegadores o reproductores integrados. Lila Music no elimina anuncios ni restricciones.</p>
+</div>
+</section>
+<section id="fma" class="tabpage hidden">
+<div class="panel">
+<h2>🎼 Free Music Archive</h2>
+<p>Explora música independiente y pistas publicadas con licencias abiertas. Cada canción tiene sus propias condiciones de uso; revisa la licencia y los créditos en la página de la pista.</p>
+<p class="small">FMA cerró su API pública y no permite reproducir directamente desde sus servidores en aplicaciones externas ni automatizar búsquedas sin autorización. Por eso, esta sección abre su catálogo oficial y no incorpora sus canciones al reproductor, cola o playlists de Lila Music.</p>
+<div class="row"><button class="primary" id="openFmaCatalog" type="button">Explorar catálogo de FMA ↗</button><button id="openFmaLicenses" type="button">Ver guía de licencias</button></div>
+<p class="small">Fuente: Free Music Archive, gestionado por Tribe of Noise. La disponibilidad y reproducción dependen de cada pista y de las condiciones indicadas por sus creadores.</p>
 </div>
 </section>
 <section id="library" class="tabpage hidden">
@@ -501,6 +510,8 @@ supabaseClient.auth.getSession().then(({data,error})=>{
 });
 
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tabpage').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));}));
+$('openFmaCatalog').addEventListener('click',()=>window.open('https://freemusicarchive.org/search','_blank','noopener,noreferrer'));
+$('openFmaLicenses').addEventListener('click',()=>window.open('https://freemusicarchive.org/faq','_blank','noopener,noreferrer'));
 const audio=$('player'); let repeat=false,speedIndex=0,timer=null; const speeds=[1,1.25,1.5,0.75];
 $("newsBtn").addEventListener("click",()=>{$("newsModal").classList.remove("hidden");});
 document.querySelectorAll("#newsModal [data-close-modal]").forEach(b=>b.addEventListener("click",()=>b.closest(".profile-modal").classList.add("hidden")));
