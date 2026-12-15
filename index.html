@@ -1029,8 +1029,10 @@ async function lilaPlayAudiusAt(index){
    return;
   }catch(error){lastError=error;console.warn("Lila Music: también falló la fuente alternativa",error);}
  }
- $("audioStatus").textContent="No se pudo reproducir esta pista.";
- $("miniStatus").textContent="Error de audio. Prueba otra canción.";
+ const audioCode=audio.error?audio.error.code:null;
+ const detail=lastError&&lastError.message?lastError.message:"No se pudo abrir la fuente";
+ $("audioStatus").textContent="No se pudo reproducir esta pista. "+detail;
+ $("miniStatus").textContent="Error "+(audioCode?"(código "+audioCode+")":"")+" · "+detail;
 }
 function lilaMove(direction){
  if(!lilaQueue.length)return;
