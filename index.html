@@ -974,27 +974,8 @@ function lilaPlayAudiusAt(index){
  try{lilaRecordRecent(track);}catch(error){console.warn("Lila Music: no se pudo guardar en recientes",error);}
  try{lilaPersistQueue();}catch(error){console.warn("Lila Music: no se pudo actualizar la cola",error);}
  try{lilaLoadLyrics(title,artist);}catch(error){console.warn("Lila Music: no se pudieron cargar las letras",error);}
- (async()=>{
-  try{
-   let playableUrl=stream;
-   if(!isJamendo){
-    const resolveUrl=stream+(stream.includes("?")?"&":"?")+"no_redirect=true";
-    const response=await fetch(resolveUrl,{headers:{"Accept":"application/json"}});
-    if(response.ok){
-     const payload=await response.json();
-     if(payload&&typeof payload.data==="string"&&/^https?:\\/\\//i.test(payload.data))playableUrl=payload.data;
-    }
-   }
-   audio.src=playableUrl;audio.load();
-   await audio.play();
-   $("audioStatus").textContent="Reproduciendo en Lila Music.";
-  }catch(error){
-   const mediaError=audio.error;
-   const detail=mediaError?(" (código "+mediaError.code+")"):"";
-   $("audioStatus").textContent="No se pudo cargar el audio"+detail+". Prueba otra pista.";
-   console.warn("Lila Music: fallo al resolver o reproducir el audio",error,mediaError);
-  }
- })();
+ audio.src=stream;audio.loop=lilaRepeat;audio.load();
+ audio.play().then(()=>$("audioStatus").textContent="Reproduciendo en Lila Music.").catch(error=>{$("audioStatus").textContent="No se pudo reproducir esta pista. Prueba otra canción.";console.warn("Lila Music: error de reproducción",error);});
 }
 function lilaMove(direction){
  if(!lilaQueue.length)return;
