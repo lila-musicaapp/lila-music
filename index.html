@@ -957,7 +957,29 @@ audio.addEventListener('timeupdate',()=>{if(audio.duration)$('lilaFullProgress')
 audio.addEventListener('play',()=>{$('lilaPlay').textContent='Ⅱ';lilaSyncPlayerInfo();});
 audio.addEventListener('pause',()=>{$('lilaPlay').textContent='▶';});
 audio.addEventListener('ended',()=>{if(!audio.loop)lilaMove(1);});
-function lilaPlayAudiusAt(index){
+async function lilaTryAudioSource(url){
+ return new Promise((resolve,reject)=>{
+  let settled=false;
+  const cleanup=()=>{
+   audio.removeEventListener("playing",onPlaying);
+   audio.removeEventListener("error",onError);
+   clearTimeout(timer);
+  };
+  const finish=(ok,value)=>{
+   if(settled)return;settled=true;cleanup();
+   ok?resolve(value):reject(value);
+  };
+  const onPlaying=()=>finish(true,url);
+  const onError=()=>finish(false,new Error("El navegador no pudo decodificar o cargar esta fuente (código "+(audio.error?audio.error.code:"desconocido")+")"));
+  const timer=setTimeout(()=>finish(false,new Error("La fuente tardó demasiado en iniciar")),15000);
+  audio.addEventListener("playing",onPlaying);
+  audio.addEventListener("error",onError);
+  audio.pause();audio.src=url;audio.preload="auto";audio.loop=lilaRepeat;audio.load();
+  const playResult=audio.play();
+  if(playResult&&typeof playResult.catch==="function")playResult.catch(error=>finish(false,error));
+ });
+}
+async function lilaPlayAudiusAt(index){
  if(!Number.isInteger(index)||index<0||index>=lilaQueue.length)return;
  const track=lilaQueue[index];
  if(!track)return;
@@ -970,37 +992,45 @@ function lilaPlayAudiusAt(index){
  $("trackName").value=title;$("artistName").value=artist;$("genreName").value=genre;$("audioUrl").value=stream;
  activeTrack={title,artist,genre,provider:track.provider||"audius",trackId:track.id};trackCounted=false;
  $("nowCover").src=lilaTrackCover(track);$("nowTitle").textContent=title;$("nowSub").textContent=artist;
- $("miniToggle").textContent="▶";$("audioStatus").textContent="Cargando canción…";
- audio.pause();audio.loop=lilaRepeat;
+ $("miniToggle").textContent="▶";$("audioStatus").textContent="Cargando canción…";$("miniStatus").textContent="Conectando audio…";
  try{lilaSyncPlayerInfo();}catch(error){console.warn("Lila Music: no se pudo actualizar la información ampliada",error);}
  try{$("lilaSaveTrack").textContent=lilaSavedTracks.some(x=>(x.provider||"audius")===(track.provider||"audius")&&String(x.id)===String(track.id))?"♥ Guardada":"♡ Guardar en mi biblioteca";}catch(error){}
  try{lilaRecordRecent(track);}catch(error){console.warn("Lila Music: no se pudo guardar en recientes",error);}
  try{lilaPersistQueue();}catch(error){console.warn("Lila Music: no se pudo actualizar la cola",error);}
  try{lilaLoadLyrics(title,artist);}catch(error){console.warn("Lila Music: no se pudieron cargar las letras",error);}
- $("miniStatus").textContent="Buscando el enlace de audio…";
- (async()=>{
+ const candidates=isJamendo?[stream]:[
+  AUDIUS_API+"/tracks/"+encodeURIComponent(track.id)+"/stream?app_name="+encodeURIComponent(AUDIUS_APP_NAME),
+  "https://discoveryprovider.audius.co/v1/tracks/"+encodeURIComponent(track.id)+"/stream?app_name="+encodeURIComponent(AUDIUS_APP_NAME)
+ ];
+ let lastError=null;
+ for(let i=0;i<candidates.length;i++){
   try{
-   let playableUrl=stream;
-   if(!isJamendo){
-    const endpoint="https://discoveryprovider.audius.co/v1/tracks/"+encodeURIComponent(track.id)+"/stream?no_redirect=true&app_name="+encodeURIComponent(AUDIUS_APP_NAME);
-    const response=await fetch(endpoint,{headers:{"Accept":"application/json"}});
-    if(!response.ok)throw new Error("Audius respondió "+response.status);
-    const payload=await response.json();
-    const resolved=payload&&payload.data&&(typeof payload.data==="string"?payload.data:payload.data.url);
-    if(typeof resolved!=="string"||!resolved.startsWith("http"))throw new Error("Audius no devolvió una URL de audio válida");
-    playableUrl=resolved;
-   }
-   $("audioUrl").value=playableUrl;
-   audio.pause();audio.src=playableUrl;audio.loop=lilaRepeat;audio.load();
-   await audio.play();
+   $("miniStatus").textContent=i===0?"Conectando con Audius…":"Probando otra conexión…";
+   await lilaTryAudioSource(candidates[i]);
+   $("audioUrl").value=candidates[i];
    $("audioStatus").textContent="Reproduciendo en Lila Music.";
    $("miniStatus").textContent="Reproduciendo";
-  }catch(error){
-   console.warn("Lila Music: no se pudo iniciar el audio",error);
-   $("audioStatus").textContent="No se pudo reproducir esta pista.";
-   $("miniStatus").textContent=error&&error.name==="NotAllowedError"?"Toca ▶ para iniciar la reproducción.":"No se pudo conectar con el audio. Prueba otra pista.";
-  }
- })();
+   return;
+  }catch(error){lastError=error;console.warn("Lila Music: falló la fuente "+(i+1),error);}
+ }
+ if(!isJamendo){
+  try{
+   $("miniStatus").textContent="Buscando una fuente alternativa…";
+   const endpoint="https://discoveryprovider.audius.co/v1/tracks/"+encodeURIComponent(track.id)+"/stream?no_redirect=true&app_name="+encodeURIComponent(AUDIUS_APP_NAME);
+   const response=await fetch(endpoint,{headers:{"Accept":"application/json"}});
+   if(!response.ok)throw new Error("Audius respondió "+response.status);
+   const payload=await response.json();
+   const resolved=payload&&payload.data&&(typeof payload.data==="string"?payload.data:payload.data.url);
+   if(typeof resolved!=="string"||!resolved.startsWith("http"))throw new Error("Audius no devolvió una URL de audio válida");
+   await lilaTryAudioSource(resolved);
+   $("audioUrl").value=resolved;
+   $("audioStatus").textContent="Reproduciendo en Lila Music.";
+   $("miniStatus").textContent="Reproduciendo";
+   return;
+  }catch(error){lastError=error;console.warn("Lila Music: también falló la fuente alternativa",error);}
+ }
+ $("audioStatus").textContent="No se pudo reproducir esta pista.";
+ $("miniStatus").textContent="Error de audio. Prueba otra canción.";
 }
 function lilaMove(direction){
  if(!lilaQueue.length)return;
