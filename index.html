@@ -950,21 +950,26 @@ audio.addEventListener('play',()=>{$('lilaPlay').textContent='Ⅱ';lilaSyncPlaye
 audio.addEventListener('pause',()=>{$('lilaPlay').textContent='▶';});
 audio.addEventListener('ended',()=>{if(!audio.loop)lilaMove(1);});
 function lilaPlayAudiusAt(index){
- if(index<0||index>=lilaQueue.length)return;
- lilaIndex=index;lilaPersistQueue();
- const track=lilaQueue[index],isJamendo=track.provider==="jamendo";
- lilaRecordRecent(track);
+ if(!Number.isInteger(index)||index<0||index>=lilaQueue.length)return;
+ const track=lilaQueue[index];
+ if(!track)return;
+ const isJamendo=track.provider==="jamendo";
  const title=track.title||"Canción",artist=lilaTrackArtist(track);
  const genre=isJamendo?(track.musicinfo?.tags?.genres?.[0]||"Género no indicado"):(track.genre||"Género no indicado");
  const stream=isJamendo?track.audio:(AUDIUS_API+"/tracks/"+encodeURIComponent(track.id)+"/stream?app_name="+encodeURIComponent(AUDIUS_APP_NAME));
- lilaSource=isJamendo?"audio":"audius";
+ if(!stream){$("audioStatus").textContent="Esta pista no tiene un enlace de audio disponible.";return;}
+ lilaIndex=index;lilaSource=isJamendo?"audio":"audius";
  $("trackName").value=title;$("artistName").value=artist;$("genreName").value=genre;$("audioUrl").value=stream;
- activeTrack={title,artist,genre,provider:track.provider||"audius",trackId:track.id};trackCounted=false;audio.src=stream;audio.loop=lilaRepeat;
+ activeTrack={title,artist,genre,provider:track.provider||"audius",trackId:track.id};trackCounted=false;
  $("nowCover").src=lilaTrackCover(track);$("nowTitle").textContent=title;$("nowSub").textContent=artist;
- lilaSyncPlayerInfo();
- $("lilaSaveTrack").textContent=lilaSavedTracks.some(x=>(x.provider||"audius")===(track.provider||"audius")&&String(x.id)===String(track.id))?"♥ Guardada":"♡ Guardar en mi biblioteca";
- lilaLoadLyrics(title,artist);lilaRenderQueue();
- audio.play().then(()=>$("audioStatus").textContent="Reproduciendo en Lila Music.").catch(()=>$("audioStatus").textContent="No se pudo reproducir esta pista.");
+ $("miniToggle").textContent="▶";$("audioStatus").textContent="Cargando canción…";
+ audio.pause();audio.src=stream;audio.loop=lilaRepeat;audio.load();
+ try{lilaSyncPlayerInfo();}catch(error){console.warn("Lila Music: no se pudo actualizar la información ampliada",error);}
+ try{$("lilaSaveTrack").textContent=lilaSavedTracks.some(x=>(x.provider||"audius")===(track.provider||"audius")&&String(x.id)===String(track.id))?"♥ Guardada":"♡ Guardar en mi biblioteca";}catch(error){}
+ try{lilaRecordRecent(track);}catch(error){console.warn("Lila Music: no se pudo guardar en recientes",error);}
+ try{lilaPersistQueue();}catch(error){console.warn("Lila Music: no se pudo actualizar la cola",error);}
+ try{lilaLoadLyrics(title,artist);}catch(error){console.warn("Lila Music: no se pudieron cargar las letras",error);}
+ audio.play().then(()=>$("audioStatus").textContent="Reproduciendo en Lila Music.").catch(error=>{$("audioStatus").textContent="No se pudo reproducir esta pista. Prueba otra canción.";console.warn("Lila Music: error de reproducción",error);});
 }
 function lilaMove(direction){
  if(!lilaQueue.length)return;
