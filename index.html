@@ -371,6 +371,7 @@ main{padding-bottom:125px!important}
     <div class="now">
       <strong id="nowTitle">Nada reproduciéndose</strong>
       <span id="nowSub">Lila Music</span>
+      <span id="miniStatus" class="small" aria-live="polite">Listo para reproducir</span>
     </div>
   </div>
   <div class="mini-controls">
@@ -520,7 +521,9 @@ audio.addEventListener("error",()=>{
   const code=audio.error?audio.error.code:"desconocido";
   $("audioStatus").textContent="Error al cargar el audio (código "+code+"). Prueba otra pista.";
 });
-audio.addEventListener("playing",()=>{$("audioStatus").textContent="Reproduciendo en Lila Music.";});
+audio.addEventListener("playing",()=>{$("audioStatus").textContent="Reproduciendo en Lila Music.";$("miniStatus").textContent="Reproduciendo";});
+audio.addEventListener("waiting",()=>{$("miniStatus").textContent="Cargando audio…";});
+audio.addEventListener("error",()=>{$("miniStatus").textContent="Error de audio. Intenta otra pista.";});
 
 audio.addEventListener("timeupdate",()=>{
   if(audio.duration){
@@ -974,8 +977,33 @@ function lilaPlayAudiusAt(index){
  try{lilaRecordRecent(track);}catch(error){console.warn("Lila Music: no se pudo guardar en recientes",error);}
  try{lilaPersistQueue();}catch(error){console.warn("Lila Music: no se pudo actualizar la cola",error);}
  try{lilaLoadLyrics(title,artist);}catch(error){console.warn("Lila Music: no se pudieron cargar las letras",error);}
+ $("miniStatus").textContent="Conectando con la fuente de audio…";
  audio.src=stream;audio.loop=lilaRepeat;audio.load();
- audio.play().then(()=>$("audioStatus").textContent="Reproduciendo en Lila Music.").catch(error=>{$("audioStatus").textContent="No se pudo reproducir esta pista. Prueba otra canción.";console.warn("Lila Music: error de reproducción",error);});
+ audio.play().then(()=>$("audioStatus").textContent="Reproduciendo en Lila Music.").catch(async error=>{
+  console.warn("Lila Music: primer intento de reproducción falló",error);
+  if(!isJamendo&&error&&error.name!=="NotAllowedError"){
+   try{
+    $("miniStatus").textContent="Reintentando conexión…";
+    const endpoint=AUDIUS_API+"/tracks/"+encodeURIComponent(track.id)+"/stream?no_redirect=true";
+    const response=await fetch(endpoint,{headers:{"Accept":"application/json"}});
+    if(!response.ok)throw new Error("Audius "+response.status);
+    const payload=await response.json();
+    const resolved=payload&&payload.data;
+    if(typeof resolved!=="string"||!resolved.startsWith("http"))throw new Error("Audius no devolvió una dirección de audio válida");
+    audio.src=resolved;audio.loop=lilaRepeat;audio.load();
+    await audio.play();
+    $("audioStatus").textContent="Reproduciendo en Lila Music.";
+    $("miniStatus").textContent="Reproduciendo";
+   }catch(fallbackError){
+    console.warn("Lila Music: falló la conexión alternativa",fallbackError);
+    $("audioStatus").textContent="No se pudo reproducir esta pista.";
+    $("miniStatus").textContent="No se pudo reproducir. Prueba otra canción.";
+   }
+  }else{
+   $("audioStatus").textContent="No se pudo reproducir esta pista.";
+   $("miniStatus").textContent=error&&error.name==="NotAllowedError"?"Toca ▶ para iniciar la reproducción.":"No se pudo reproducir. Prueba otra canción.";
+  }
+ });
 }
 function lilaMove(direction){
  if(!lilaQueue.length)return;
